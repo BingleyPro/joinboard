@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 import org.slf4j.LoggerFactory
+import kotlin.math.round
 
 object ServerContextMenu {
     private val LOGGER = LoggerFactory.getLogger("joinboard")
@@ -23,9 +24,8 @@ object ServerContextMenu {
 
     private const val menuWidth = 130
     private const val itemHeight = 18
-    private const val padding = 3
     private const val borderWidth = 1
-    private val menuHeight = (itemHeight + padding) * menuItems.size
+    private val menuHeight = itemHeight * menuItems.size + borderWidth * 2
 
     data class ContextMenuItem (
         val label: String,
@@ -87,7 +87,7 @@ object ServerContextMenu {
                 menuY = menuY.coerceIn(0, screen.height - menuHeight)
 
                 val x2 = menuX + menuWidth
-                val y2 = menuY + menuHeight + padding
+                val y2 = menuY + menuHeight
 
                 // --- Draw the context menu ---
 
@@ -101,20 +101,20 @@ object ServerContextMenu {
                     0xF0101010.toInt()
                 )
 
-                val ix1 = menuX + padding + borderWidth
-                val ix2 = menuX + menuWidth - padding
+                val ix1 = menuX + borderWidth
+                val ix2 = x2 - borderWidth
 
                 // Items
                 menuItems.forEachIndexed { index, item ->
-                    val iy1 = menuY + index * (padding + itemHeight) + padding
+                    val iy1 = menuY + borderWidth + index * itemHeight
                     val iy2 = iy1 + itemHeight
 
-                    graphics.fill(ix1, iy1, ix2, iy2, 0xF2101010.toInt())
+                    //graphics.fill(ix1, iy1, ix2, iy2, 0xF2101010.toInt())
 
                     graphics.text(minecraft.font, item.label, ix1 + 2, iy1 + (itemHeight - minecraft.font.lineHeight) / 2, 0xFFFFFFFF.toInt())
                 }
-
             }
+
         }
     }
 
@@ -123,6 +123,8 @@ object ServerContextMenu {
     }
 
     private fun getItemAt(mouseX: Double, mouseY: Double, menuX: Int, menuY: Int): ContextMenuItem? {
-        TODO()
+        if (mouseX.toInt() !in menuX..<menuX + menuWidth) return null
+
+        return menuItems.getOrNull(((mouseY - (menuY + borderWidth)) / itemHeight).toInt())
     }
 }
