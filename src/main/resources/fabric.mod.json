@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "joinboard",
+	"version": "${version}",
+	"name": "Joinboard",
+	"description": "A mod that improves the multiplayer screens with extra functionality!",
+	"authors": [
+		"Bingley"
+	],
+	"contact": {
+		"homepage": "https://bingley.dev"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/joinboard/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			{
+				"value": "dev.bingley.joinboard.Joinboard",
+				"adapter": "kotlin"
+			}
+		],
+		"client": [
+			{
+				"value": "dev.bingley.joinboard.client.JoinboardClient",
+				"adapter": "kotlin"
+			}
+		]
+	},
+	"mixins": [
+		"joinboard.mixins.json",
+		{
+			"config": "joinboard.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"fabric-language-kotlin": "*"
+	}
+}
