@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.gui.components.CycleButton
 import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.screens.DirectJoinServerScreen
 import net.minecraft.client.gui.screens.ManageServerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
@@ -14,7 +15,7 @@ import net.minecraft.util.FormattedCharSequence
 object AddressHider {
     fun register() {
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen !is ManageServerScreen) return@register
+            if (screen !is ManageServerScreen && screen !is DirectJoinServerScreen) return@register
 
             // Get the IP address box
             val addressBox = screen.children().filterIsInstance<EditBox>().firstOrNull {
