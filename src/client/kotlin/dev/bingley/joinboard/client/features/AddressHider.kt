@@ -3,73 +3,67 @@ package dev.bingley.joinboard.client.features
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
+import net.minecraft.client.gui.components.CycleButton
 import net.minecraft.client.gui.components.EditBox
-import net.minecraft.client.gui.components.ImageButton
-import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.ManageServerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
-import org.slf4j.LoggerFactory
 
 object AddressHider {
-    private val logger = LoggerFactory.getLogger("Joinboard")
-
     fun register() {
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen is ManageServerScreen) {
-                // Get the IP address box
-                var addressBox: EditBox? = null
+            if (screen !is ManageServerScreen) return@register
 
-                for (i in screen.children()) {
-                    if (i is EditBox) {
-                        if (i.message == Component.translatable("manageServer.enterIp")) {
-                            addressBox = i
-                            break
-                        }
-                    }
+            // Get the IP address box
+            val addressBox = screen.children().filterIsInstance<EditBox>().firstOrNull {
+                it.message == Component.translatable("manageServer.enterIp")
+            }
+
+            if (addressBox == null) return@register
+
+            var hidden = addressBox.value.isNotEmpty()
+            addressBox.setEditable(!hidden)
+
+            // Create hidden formatter
+            addressBox.addFormatter { text, _ ->
+                if (hidden) {
+                    FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY)
+                } else {
+                    null
+                }
+            }
+
+            // Create the eye icon button
+            val eyeIconEnabled = Identifier.fromNamespaceAndPath("joinboard", "eye_icon_enabled")
+            val eyeIconDisabled = Identifier.fromNamespaceAndPath("joinboard", "eye_icon_disabled")
+
+            val iconSize = 12
+            val iconX = addressBox.x + addressBox.width - iconSize - 4
+            val iconY = addressBox.y + ((addressBox.height - iconSize) / 2)
+
+            val eyeButton = CycleButton.onOffBuilder(hidden)
+                .withSprite { _, value ->
+                if (value) eyeIconDisabled else eyeIconEnabled
+            }
+                .displayState(CycleButton.DisplayState.HIDE)
+                .create(iconX, iconY, iconSize, iconSize, Component.literal("")) { _, value ->
+                    hidden = value
+                    addressBox.setEditable(!hidden)
                 }
 
-                if (addressBox != null) {
-                    var hidden = true
+            // Add the eye button to the screen
+            Screens.getWidgets(screen).add(eyeButton)
 
-                    // Create hidden formatter
-                    addressBox.addFormatter { text, _ ->
-                        if (hidden) {
-                            FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY)
-                        } else {
-                            null
-                        }
-                    }
+            // Draw the button above the text box
+            ScreenEvents.afterExtract(screen).register { _, graphics, mouseX, mouseY, tickProgress ->
+                eyeButton.extractRenderState(graphics, mouseX, mouseY, tickProgress)
+            }
 
-                    addressBox.setEditable(false)
-
-                    // Create the eye icon button
-                    val eyeIconEnabled = Identifier.fromNamespaceAndPath("joinboard", "eye_icon_enabled")
-                    val eyeIconDisabled = Identifier.fromNamespaceAndPath("joinboard", "eye_icon_disabled")
-
-                    val sprites = WidgetSprites(eyeIconEnabled)
-
-                    val iconSize = 12
-                    val iconX = addressBox.x + addressBox.width - iconSize - 4
-                    val iconY = addressBox.y + ((addressBox.height - iconSize) / 2)
-
-                    val eyeButton = ImageButton(iconX, iconY, iconSize, iconSize, sprites) { _ ->
-                        hidden = !hidden
-                        addressBox.setEditable(!hidden)
-                    }
-
-                    Screens.getWidgets(screen).add(eyeButton)
-
-                    ScreenEvents.afterExtract(screen).register { screen, graphics, mouseX, mouseY, tickProgress ->
-                        eyeButton.extractRenderState(graphics, mouseX, mouseY, tickProgress)
-                    }
-
-                    ScreenMouseEvents.allowMouseClick(screen).register { _, event ->
-                        !eyeButton.mouseClicked(event, false)
-                    }
-                }
+            // Register a click to the button instead of the text box
+            ScreenMouseEvents.allowMouseClick(screen).register { _, event ->
+                !eyeButton.mouseClicked(event, false)
             }
         }
     }
