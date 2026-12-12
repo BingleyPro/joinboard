@@ -25,6 +25,12 @@
 				"value": "dev.bingley.joinboard.client.JoinboardClient",
 				"adapter": "kotlin"
 			}
+		],
+		"modmenu": [
+			{
+			"value": "dev.bingley.joinboard.client.integration.ModMenuIntegration",
+			"adapter": "kotlin"
+			}
 		]
 	},
 	"mixins": [
@@ -39,6 +45,7 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*",
-		"fabric-language-kotlin": "*"
+		"fabric-language-kotlin": "*",
+		"yet_another_config_lib_v3": ">=3.9.7+26.3-fabric"
 	}
 }

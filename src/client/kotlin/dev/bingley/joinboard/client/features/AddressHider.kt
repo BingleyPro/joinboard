@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.features
 
+import dev.bingley.joinboard.client.config.JoinboardConfig
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
@@ -24,13 +25,28 @@ object AddressHider {
 
             if (addressBox == null) return@register
 
-            var hidden = addressBox.value.isNotEmpty()
-            addressBox.setEditable(!hidden)
+            val config = JoinboardConfig.HANDLER.instance()
+
+            var hidden = if (config.hideServerAddresses && screen is ManageServerScreen) {
+                true
+            } else if (config.hideDirectConnect && screen is DirectJoinServerScreen) {
+                true
+            } else {
+                false
+            }
+
+            addressBox.setEditable(!hidden || config.allowHiddenEditing)
 
             // Create hidden formatter
             addressBox.addFormatter { text, _ ->
                 if (hidden) {
-                    FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY)
+                    when (config.maskCharacter) {
+                        JoinboardConfig.MaskStyle.Asterisks -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY)
+                        JoinboardConfig.MaskStyle.Bullets -> FormattedCharSequence.forward("•".repeat(text.length), Style.EMPTY)
+                        JoinboardConfig.MaskStyle.Equals -> FormattedCharSequence.forward("=".repeat(text.length), Style.EMPTY)
+                        JoinboardConfig.MaskStyle.Blank -> FormattedCharSequence.forward("", Style.EMPTY)
+                        JoinboardConfig.MaskStyle.Obfuscated -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY.withObfuscated(true))
+                    }
                 } else {
                     null
                 }
@@ -51,7 +67,7 @@ object AddressHider {
                 .displayState(CycleButton.DisplayState.HIDE)
                 .create(iconX, iconY, iconSize, iconSize, Component.literal("")) { _, value ->
                     hidden = value
-                    addressBox.setEditable(!hidden)
+                    addressBox.setEditable(!hidden || config.allowHiddenEditing)
                 }
 
             // Add the eye button to the screen
