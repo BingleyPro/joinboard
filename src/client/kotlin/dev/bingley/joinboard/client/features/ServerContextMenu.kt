@@ -1,64 +1,66 @@
 package dev.bingley.joinboard.client.features
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
+import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
+import net.minecraft.client.input.InputWithModifiers
+import net.minecraft.network.chat.Component
 import org.slf4j.LoggerFactory
 
 object ServerContextMenu {
     private val LOGGER = LoggerFactory.getLogger("joinboard")
-    private val menuItems = listOf(
-        ContextMenuItem("Pin") {
-            LOGGER.info("Pin clicked")
-        },
-        ContextMenuItem("Favourite") {
-            LOGGER.info("Favourite clicked")
-        },
-        ContextMenuItem("Set Colour") {
-            LOGGER.info("Colour clicked")
-        },
-    )
+    private var menuItems = emptyList<ContextMenuItem>()
 
     private const val menuWidth = 100
     private const val itemHeight = 18
     private const val borderWidth = 1
-    private val menuHeight = itemHeight * menuItems.size + borderWidth * 2
+    private val menuHeight: Int
+        get() = itemHeight * menuItems.size + borderWidth * 2
 
     data class ContextMenuItem (
         val label: String,
         val enabled: Boolean = true,
-        val action: () -> Unit
+        val action: (InputWithModifiers) -> Unit
     )
 
+    enum class MenuState {
+        CLOSED, MAIN, COLOUR
+    }
+
     fun register() {
+
         ScreenEvents.AFTER_INIT.register { minecraft, screen, _, _ ->
             if (screen !is JoinMultiplayerScreen) return@register
 
-            var menuOpen = false
+            var menuOpen = MenuState.CLOSED
             var menuX = 0
             var menuY = 0
             var selectedServer: ServerSelectionList.OnlineServerEntry? = null
 
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
                 // Clicked inside open menu
-                if (menuOpen && isInsideMenu(event.x, event.y, menuX, menuY)) {
+                if (menuOpen != MenuState.CLOSED && isInsideMenu(event.x, event.y, menuX, menuY)) {
                     // Handle menu interaction
                     if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return@click false
 
                     val clickedItem = getItemAt(event.x.toInt(), event.y.toInt(), menuX, menuY) ?: return@click false
 
-                    clickedItem.action()
+                    if (clickedItem.enabled) {
+                        clickedItem.action(event)
+                        menuOpen = MenuState.CLOSED
+                        selectedServer = null
+                    }
 
-                    menuOpen = false
-                    selectedServer = null
                     return@click false
                 }
 
                 // Clicked outside an open menu
-                if (menuOpen) {
-                    menuOpen = false
+                if (menuOpen != MenuState.CLOSED) {
+                    menuOpen = MenuState.CLOSED
                     selectedServer = null
 
                     if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -78,7 +80,9 @@ object ServerContextMenu {
 
                 if (clickedEntry !is ServerSelectionList.OnlineServerEntry) return@click true
 
-                menuOpen = true
+                menuItems = createMenuItems(clickedEntry.serverData.ip, screen)
+
+                menuOpen = MenuState.MAIN
                 menuX = event.x.toInt()
                 menuY = event.y.toInt()
                 selectedServer = clickedEntry
@@ -88,7 +92,7 @@ object ServerContextMenu {
             }
 
             ScreenEvents.afterExtract(screen).register { screen, graphics, mouseX, mouseY, tickProgress ->
-                if (!menuOpen) return@register
+                if (menuOpen == MenuState.CLOSED) return@register
 
                 menuX = menuX.coerceIn(0, screen.width - menuWidth)
                 menuY = menuY.coerceIn(0, screen.height - menuHeight)
@@ -122,7 +126,9 @@ object ServerContextMenu {
                         graphics.fill(ix1, iy1, ix2, iy2, 0x8055FFF0.toInt())
                     }
 
-                    graphics.text(minecraft.font, item.label, ix1 + 6, iy1 + (itemHeight - minecraft.font.lineHeight) / 2, 0xFFFFFFFF.toInt())
+                    val textColour = if (item.enabled) 0xFFFFFFFF.toInt() else 0xFF2A2A2F.toInt()
+
+                    graphics.text(minecraft.font, item.label, ix1 + 6, iy1 + (itemHeight - minecraft.font.lineHeight) / 2, textColour)
                 }
             }
         }
@@ -137,5 +143,26 @@ object ServerContextMenu {
         if (mouseY !in menuY..<menuY + menuHeight) return null
 
         return menuItems.getOrNull(((mouseY - (menuY + borderWidth)) / itemHeight))
+    }
+
+    private fun createMenuItems(address: String, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
+        val server = ServerMetadataManager.getOrCreateMetadata(address)
+
+        val favouriteLabel = if (server.favourite) "Unfavourite" else "Favourite"
+
+        return listOf(
+            ContextMenuItem("Edit") { input ->
+                val editButton = screen.children().filterIsInstance<Button>().firstOrNull(
+                    { it.message == Component.translatable("selectServer.edit") }
+                )
+                editButton?.onPress(input)
+            },
+            ContextMenuItem(favouriteLabel) {
+                server.favourite = !server.favourite
+                ServerMetadataManager.save()
+            },
+            ContextMenuItem("Set Colour", enabled = false) {
+            }
+        )
     }
 }

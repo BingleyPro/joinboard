@@ -14,5 +14,7 @@ object JoinboardClient : ClientModInitializer {
 
 		JoinboardConfig.HANDLER.load()
 		JoinboardConfig.HANDLER.save()
+
+		ServerMetadataManager.load()
 	}
 }
