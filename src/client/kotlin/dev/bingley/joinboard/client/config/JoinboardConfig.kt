@@ -104,7 +104,31 @@ class JoinboardConfig {
 
             val maskStyleOption = Option.createBuilder<MaskStyle>()
                 .name(Component.literal("Masking Character Style"))
-                .description(OptionDescription.of(Component.literal("The style to use for masking server addresses.")))
+                .description { value ->
+                    val image = when (value) {
+                        MaskStyle.Asterisks -> "asterisks.png"
+                        MaskStyle.Bullets -> "bullets.png"
+                        MaskStyle.Equals -> "equals.png"
+                        MaskStyle.Blank -> "blank.png"
+                        MaskStyle.Obfuscated -> "obfuscated.png"
+                    }
+
+                    val builder = OptionDescription.createBuilder()
+                        .text(Component.literal("The style of masking to use for hidden server addresses."))
+
+                    val identifier = Identifier.fromNamespaceAndPath(
+                        "joinboard",
+                        "config/mask_$image"
+                    )
+
+                    if (false) {
+                        builder.webpImage(identifier)
+                    } else {
+                        builder.image(identifier, 1976, 452)
+                    }
+
+                    builder.build()
+                }
                 .binding(
                     HANDLER.defaults().maskCharacter,
                     {HANDLER.instance().maskCharacter},

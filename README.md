@@ -1,6 +1,11 @@
 # Joinboard
 
-Joinboard is a Minecraft mod that aims to improve the multiplayer connection screens.
+Joinboard is a Minecraft Java mod for 26.3 that aims to improve the multiplayer connection screens.
+
+![An image showcasing an overview of the mod.](images/hero.png)
+
+## About
+This mod currently has right-click menus for easy access to functions, the ability to add favourite servers and to colour servers, and the ability to add server addresses with a toggle.
 
 ## Features
 - Togglable hidden server IPs
@@ -16,7 +21,7 @@ Joinboard is a Minecraft mod that aims to improve the multiplayer connection scr
 - Automatic fallback addresses
 - Server notes
 - Undo/redo
-- Import/export
+- Import/export servers and metadata
 - Past server history
 - Statistics like playtime, number of joins, uptime, ping history, player count
 - Custom icons and MOTDs
@@ -29,5 +34,16 @@ Joinboard is a Minecraft mod that aims to improve the multiplayer connection scr
 - Highlighting appears broken over a hidden address
 - There is no icon for the mod
 
+## Why I made it
+I have always wanted a good mod that improves the multiplayer screen like this. I don't know why exactly, but maybe because that part of the menu has never felt super polished, and there hasn't been other major mods that have improved it.
+
+I also feel that any mods that do change it have some compromises. I haven't actually tested any of them, but my mod's plan is very different and I am making it how I best see it!
+
+## How to use
+1. Download the mod from GitHub Releases, or Modrinth (once it's reviewed there).
+2. Place the downloaded mod into your Minecraft `mods` folder.
+3. Ensure that you have Fabric Loader, YACL, Mod Menu, and Fabric Language Kotlin. You also must be on 26.3.
+
+
 # Credits
-Created by Bingley!
+Created by Bingley.
