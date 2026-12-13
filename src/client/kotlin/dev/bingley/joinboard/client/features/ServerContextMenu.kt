@@ -256,11 +256,11 @@ object ServerContextMenu {
 
             if (item.colourSquare != null) {
                 // Draw colour square
-                val padding = 4
+                val padding = 5
 
                 graphics.fill(ix1 + padding, iy1 + padding, ix1 + ITEM_HEIGHT - padding, iy1 + ITEM_HEIGHT - padding, 0xFF000000.toInt())
 
-                graphics.fill(ix1 + padding + 1, iy1 + padding + 1, ix1 + ITEM_HEIGHT - padding + 1, iy1 + ITEM_HEIGHT - padding + 1, item.colourSquare.opaque)
+                graphics.fill(ix1 + (padding + 1), iy1 + (padding + 1), ix1 + ITEM_HEIGHT - (padding + 1), iy1 + ITEM_HEIGHT - (padding + 1), item.colourSquare.opaque)
 
                 textX1 = textX1 + ITEM_HEIGHT - padding
             }
@@ -275,9 +275,9 @@ object ServerContextMenu {
                     RenderPipelines.GUI_TEXTURED,
                     ARROW,
                     ix1 + MENU_WIDTH - 14,
-                    iy1 + 3,
-                    11,
-                    11
+                    iy1 + 5,
+                    9,
+                    9
                 )
             }
         }

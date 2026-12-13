@@ -8,13 +8,15 @@ import net.fabricmc.api.ClientModInitializer
 
 object JoinboardClient : ClientModInitializer {
 	override fun onInitializeClient() {
-		// Register features
-		AddressHider.register()
-		ServerContextMenu.register()
-
+		// Load configuration
 		JoinboardConfig.HANDLER.load()
 		JoinboardConfig.HANDLER.save()
 
+		// Load server metadata
 		ServerMetadataManager.load()
+
+		// Register features
+		AddressHider.register()
+		ServerContextMenu.register()
 	}
 }
