@@ -12,27 +12,31 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.network.chat.Component
-import org.slf4j.LoggerFactory
 
 object ServerContextMenu {
-    private val LOGGER = LoggerFactory.getLogger("joinboard")
     private var menuItems = emptyList<ContextMenuItem>()
 
     private const val MENU_WIDTH = 100
     private const val ITEM_HEIGHT = 18
     private const val BORDER_WIDTH = 1
 
-    var activeSubmenu: ContextMenuItem? = null
+    private var activeSubmenu: Submenu? = null
 
-    data class ContextMenuItem (
+    data class ContextMenuItem(
         val label: String,
         val enabled: Boolean = true,
         val items: List<ContextMenuItem>? = null,
         val action: (InputWithModifiers) -> Unit
     )
 
+    data class Submenu(
+        val parent: ContextMenuItem,
+        val x: Int,
+        val y: Int
+    )
+
     enum class MenuState {
-        CLOSED, MAIN, COLOUR
+        CLOSED, MAIN
     }
 
     fun register() {
@@ -42,29 +46,33 @@ object ServerContextMenu {
             var menuState = MenuState.CLOSED
             var menuX = 0
             var menuY = 0
-            var selectedServer: ServerSelectionList.OnlineServerEntry? = null
 
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
-                // Clicked inside open menu
-                if (menuState != MenuState.CLOSED && isInsideMenu(event.x, event.y, menuX, menuY)) {
-                    // Handle menu interaction
-                    if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return@click false
-
-                    val clickedItem = getItemAt(event.x.toInt(), event.y.toInt(), menuX, menuY) ?: return@click false
-
-                    if (clickedItem.enabled) {
-                        clickedItem.action(event)
-                        menuState = MenuState.CLOSED
-                        selectedServer = null
+                if (menuState != MenuState.CLOSED) {
+                    val clickedSubmenuItem = activeSubmenu?.let { (parent, x, y) ->
+                        parent.items?.let { getItemAt(event.x.toInt(), event.y.toInt(), x, y, it) }
                     }
 
-                    return@click false
-                }
+                    val clickedMainItem =
+                        getItemAt(event.x.toInt(), event.y.toInt(), menuX, menuY, menuItems)
 
-                // Clicked outside an open menu
-                if (menuState != MenuState.CLOSED) {
+                    val clickedItem = clickedSubmenuItem ?: clickedMainItem
+
+                    if (clickedItem != null) {
+                        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return@click false
+
+                        if (clickedItem.enabled && clickedItem.items == null) {
+                            clickedItem.action(event)
+                            menuState = MenuState.CLOSED
+                            activeSubmenu = null
+                        }
+
+                        return@click false
+                    }
+
+                    // Clicked outside both menus
                     menuState = MenuState.CLOSED
-                    selectedServer = null
+                    activeSubmenu = null
 
                     if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
                         return@click false
@@ -88,32 +96,33 @@ object ServerContextMenu {
                 menuState = MenuState.MAIN
                 menuX = event.x.toInt()
                 menuY = event.y.toInt()
-                selectedServer = clickedEntry
 
-                serverList.selected = selectedServer
+                serverList.selected = clickedEntry
                 return@click false
             }
 
             ScreenEvents.afterExtract(screen).register { screen, graphics, mouseX, mouseY, _ ->
                 if (menuState == MenuState.CLOSED) return@register
 
-                val menuX = menuX.coerceIn(0, screen.width - MENU_WIDTH)
-                val menuY = menuY.coerceIn(0, screen.height - getMenuHeight(menuItems))
+                menuX = menuX.coerceIn(0, screen.width - MENU_WIDTH)
+                menuY = menuY.coerceIn(0, screen.height - getMenuHeight(menuItems))
 
                 renderMenu(mouseX, mouseY, menuX, menuY, graphics, minecraft.font, screen, menuItems)
             }
         }
     }
 
-    private fun isInsideMenu(mouseX: Double, mouseY: Double, menuX: Int, menuY: Int): Boolean {
-        return mouseX.toInt() in menuX..<menuX + MENU_WIDTH && mouseY.toInt() in menuY..<menuY + getMenuHeight(menuItems)
-    }
-
-    private fun getItemAt(mouseX: Int, mouseY: Int, menuX: Int, menuY: Int): ContextMenuItem? {
+    private fun getItemAt(
+        mouseX: Int,
+        mouseY: Int,
+        menuX: Int,
+        menuY: Int,
+        items: List<ContextMenuItem>
+    ): ContextMenuItem? {
         if (mouseX !in menuX..<menuX + MENU_WIDTH) return null
-        if (mouseY !in menuY..<menuY + getMenuHeight(menuItems)) return null
+        if (mouseY !in menuY..<menuY + getMenuHeight(items)) return null
 
-        return menuItems.getOrNull(((mouseY - (menuY + BORDER_WIDTH)) / ITEM_HEIGHT))
+        return items.getOrNull(((mouseY - (menuY + BORDER_WIDTH)) / ITEM_HEIGHT))
     }
 
     private fun getMenuHeight(items: List<ContextMenuItem>): Int {
@@ -138,29 +147,59 @@ object ServerContextMenu {
                 server.favourite = !server.favourite
                 ServerMetadataManager.save()
             },
-            ContextMenuItem("Set Colour", enabled = true, items = listOf(
-                ContextMenuItem("Red") {},
-                ContextMenuItem("Blue") {},
-                ContextMenuItem("Green") {},
-                ContextMenuItem("Yellow") {},
-            )) {
+            ContextMenuItem(
+                "Set Colour", items = listOf(
+                    ContextMenuItem("Red") {
+                        server.colour = "#FF5555"
+                        ServerMetadataManager.save()
+                    },
+                    ContextMenuItem("Blue") {
+                        server.colour = "#5555FF"
+                        ServerMetadataManager.save()
+                    },
+                    ContextMenuItem("Green") {
+                        server.colour = "#55FF55"
+                        ServerMetadataManager.save()
+                    },
+                    ContextMenuItem("Yellow") {
+                        server.colour = "#FFFF55"
+                        ServerMetadataManager.save()
+                    },
+                    ContextMenuItem("Remove") {
+                        server.colour = null
+                        ServerMetadataManager.save()
+                    },
+                )
+            ) {
             }
         )
     }
 
-    private fun renderMenu(mouseX: Int, mouseY: Int, menuX: Int, menuY: Int, graphics: GuiGraphicsExtractor, font: Font, screen: Screen, items: List<ContextMenuItem>) {
+    private fun renderMenu(
+        mouseX: Int,
+        mouseY: Int,
+        menuX: Int,
+        menuY: Int,
+        graphics: GuiGraphicsExtractor,
+        font: Font,
+        screen: Screen,
+        items: List<ContextMenuItem>,
+        isSubmenu: Boolean = false
+    ) {
         val x2 = menuX + MENU_WIDTH
         val y2 = menuY + getMenuHeight(items)
 
-        val hoveredItem = getItemAt(mouseX, mouseY, menuX, menuY)
+        val hoveredItem = getItemAt(mouseX, mouseY, menuX, menuY, items)
 
         // Border
-        graphics.fill(menuX, menuY, x2, y2,
+        graphics.fill(
+            menuX, menuY, x2, y2,
             0xFF505050.toInt()
         )
 
         // Background
-        graphics.fill(menuX + BORDER_WIDTH, menuY + BORDER_WIDTH, x2 - BORDER_WIDTH, y2 - BORDER_WIDTH,
+        graphics.fill(
+            menuX + BORDER_WIDTH, menuY + BORDER_WIDTH, x2 - BORDER_WIDTH, y2 - BORDER_WIDTH,
             0xF0101010.toInt()
         )
 
@@ -169,18 +208,21 @@ object ServerContextMenu {
 
         // Items
         items.forEachIndexed { index, item ->
+            // Item coordinates
             val iy1 = menuY + BORDER_WIDTH + index * ITEM_HEIGHT
             val iy2 = iy1 + ITEM_HEIGHT
 
-            if (item == hoveredItem && item.enabled) {
+            if ((item == hoveredItem || item == activeSubmenu?.parent) && item.enabled) {
+                // Draw hover highlight
                 graphics.fill(ix1, iy1, ix2, iy2, 0x8055FFF0.toInt())
+            }
 
+            if (item == hoveredItem && item.enabled && !isSubmenu) {
+                // Update active submenu
                 if (item.items != null) {
-                    val thisMenuHeight = ITEM_HEIGHT * item.items.size + BORDER_WIDTH * 2
+                    val thisMenuHeight = getMenuHeight(item.items)
 
-                    val newY = iy1.coerceIn(0, screen.height - thisMenuHeight)
-
-                    val newX = if (screen.width - (menuX + MENU_WIDTH) > MENU_WIDTH) {
+                    val newX = if (screen.width - (menuX + MENU_WIDTH) >= MENU_WIDTH) {
                         // Enough room for menu on right
                         menuX + MENU_WIDTH
 
@@ -189,7 +231,27 @@ object ServerContextMenu {
                         menuX - MENU_WIDTH
                     }
 
-                    renderMenu(mouseX, mouseY, newX, newY, graphics, font, screen, item.items)
+                    val newY = iy1.coerceIn(0, screen.height - thisMenuHeight)
+
+                    activeSubmenu = Submenu(item, newX, newY)
+                } else {
+                    activeSubmenu = null
+                }
+            }
+
+            if (item == activeSubmenu?.parent && item.items != null) {
+                activeSubmenu?.let { (val x, val y) ->
+                    renderMenu(
+                        mouseX,
+                        mouseY,
+                        x,
+                        y,
+                        graphics,
+                        font,
+                        screen,
+                        item.items,
+                        isSubmenu = true
+                    )
                 }
             }
 
