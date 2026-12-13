@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.features
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
@@ -11,7 +12,9 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 import net.minecraft.client.input.InputWithModifiers
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 
 object ServerContextMenu {
     private var menuItems = emptyList<ContextMenuItem>()
@@ -20,12 +23,17 @@ object ServerContextMenu {
     private const val ITEM_HEIGHT = 18
     private const val BORDER_WIDTH = 1
 
+    private val ARROW = Identifier.fromNamespaceAndPath("joinboard", "submenu_arrow")
+
     private var activeSubmenu: Submenu? = null
+
+    private val config = JoinboardConfig.HANDLER.instance()
 
     data class ContextMenuItem(
         val label: String,
         val enabled: Boolean = true,
         val items: List<ContextMenuItem>? = null,
+        val colourSquare: JoinboardConfig.Colour? = null,
         val action: (InputWithModifiers) -> Unit
     )
 
@@ -134,6 +142,13 @@ object ServerContextMenu {
 
         val favouriteLabel = if (server.favourite) "Unfavourite" else "Favourite"
 
+        val colourItems = JoinboardConfig.Colour.entries.map { colour ->
+            ContextMenuItem(colour.name, colourSquare = colour) {
+                server.colour = colour
+                ServerMetadataManager.save()
+            }
+        }
+
         return listOf(
             ContextMenuItem("Edit") { input ->
                 val editButton = screen.children().filterIsInstance<Button>().firstOrNull {
@@ -148,31 +163,13 @@ object ServerContextMenu {
                 ServerMetadataManager.save()
             },
             ContextMenuItem(
-                "Set Colour", items = listOf(
-                    ContextMenuItem("Red") {
-                        server.colour = "#FF5555"
-                        ServerMetadataManager.save()
-                    },
-                    ContextMenuItem("Blue") {
-                        server.colour = "#5555FF"
-                        ServerMetadataManager.save()
-                    },
-                    ContextMenuItem("Green") {
-                        server.colour = "#55FF55"
-                        ServerMetadataManager.save()
-                    },
-                    ContextMenuItem("Yellow") {
-                        server.colour = "#FFFF55"
-                        ServerMetadataManager.save()
-                    },
+                "Set Colour", items = colourItems +
                     ContextMenuItem("Remove") {
                         server.colour = null
                         ServerMetadataManager.save()
-                    },
-                )
-            ) {
-            }
-        )
+                    }
+                ) {}
+            )
     }
 
     private fun renderMenu(
@@ -214,7 +211,7 @@ object ServerContextMenu {
 
             if ((item == hoveredItem || item == activeSubmenu?.parent) && item.enabled) {
                 // Draw hover highlight
-                graphics.fill(ix1, iy1, ix2, iy2, 0x8055FFF0.toInt())
+                graphics.fill(ix1, iy1, ix2, iy2, 0x80000000.toInt() or config.accentColour.rgb)
             }
 
             if (item == hoveredItem && item.enabled && !isSubmenu) {
@@ -231,7 +228,7 @@ object ServerContextMenu {
                         menuX - MENU_WIDTH
                     }
 
-                    val newY = iy1.coerceIn(0, screen.height - thisMenuHeight)
+                    val newY = (iy1 - BORDER_WIDTH).coerceIn(0, screen.height - thisMenuHeight)
 
                     activeSubmenu = Submenu(item, newX, newY)
                 } else {
@@ -255,9 +252,34 @@ object ServerContextMenu {
                 }
             }
 
+            var textX1 = ix1
+
+            if (item.colourSquare != null) {
+                // Draw colour square
+                val padding = 4
+
+                graphics.fill(ix1 + padding, iy1 + padding, ix1 + ITEM_HEIGHT - padding, iy1 + ITEM_HEIGHT - padding, 0xFF000000.toInt())
+
+                graphics.fill(ix1 + padding + 1, iy1 + padding + 1, ix1 + ITEM_HEIGHT - padding + 1, iy1 + ITEM_HEIGHT - padding + 1, item.colourSquare.opaque)
+
+                textX1 = textX1 + ITEM_HEIGHT - padding
+            }
+
             val textColour = if (item.enabled) 0xFFFFFFFF.toInt() else 0xFF2A2A2F.toInt()
 
-            graphics.text(font, item.label, ix1 + 6, iy1 + (ITEM_HEIGHT - font.lineHeight) / 2, textColour)
+            graphics.text(font, item.label, textX1 + 6, iy1 + (ITEM_HEIGHT - font.lineHeight) / 2 + 1, textColour)
+
+            if (item.items != null) {
+                // Draw submenu arrow
+                graphics.blitSprite(
+                    RenderPipelines.GUI_TEXTURED,
+                    ARROW,
+                    ix1 + MENU_WIDTH - 14,
+                    iy1 + 3,
+                    11,
+                    11
+                )
+            }
         }
     }
 }

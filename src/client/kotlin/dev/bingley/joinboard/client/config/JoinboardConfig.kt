@@ -9,6 +9,7 @@ import dev.isxander.yacl3.config.v2.api.SerialEntry
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder
 import dev.isxander.yacl3.api.YetAnotherConfigLib
 import dev.isxander.yacl3.api.controller.EnumControllerBuilder
+import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.gui.screens.Screen
@@ -29,8 +30,34 @@ class JoinboardConfig {
        Asterisks, Bullets, Equals, Blank, Obfuscated
     }
 
+    enum class Colour(val hex: String) {
+        Red("#FF5555"),
+        Blue("#5555FF"),
+        Yellow("#FFFF55"),
+        Green("#55FF55"),
+        Turquoise("#55FFF0");
+
+        val rgb: Int
+            get() = hex.removePrefix("#").toInt(16)
+
+        val opaque: Int
+            get() = 0xFF000000.toInt() or rgb
+    }
+
     @SerialEntry
     var maskCharacter = MaskStyle.Asterisks
+
+    @SerialEntry
+    var showFavouriteStars = true
+
+    @SerialEntry
+    var showColourStrips = true
+
+    @SerialEntry
+    var colourStripWidth = 3
+
+    @SerialEntry
+    var accentColour = Colour.Turquoise
 
     companion object {
         val HANDLER = ConfigClassHandler.createBuilder(
@@ -86,6 +113,50 @@ class JoinboardConfig {
                     .enumClass(MaskStyle::class.java)}
                 .build()
 
+            val showStarsOption = Option.createBuilder<Boolean>()
+                .name(Component.literal("Show Favourite Stars"))
+                .description(OptionDescription.of(Component.literal("Shows stars next to favourite servers.")))
+                .binding(
+                    HANDLER.defaults().showFavouriteStars,
+                    {HANDLER.instance().showFavouriteStars},
+                    {newValue -> HANDLER.instance().showFavouriteStars = newValue})
+                .controller(TickBoxControllerBuilder::create)
+                .build()
+
+            val showStripsOption = Option.createBuilder<Boolean>()
+                .name(Component.literal("Show Colour Strips"))
+                .description(OptionDescription.of(Component.literal("Shows colour strips next to servers.")))
+                .binding(
+                    HANDLER.defaults().showColourStrips,
+                    {HANDLER.instance().showColourStrips},
+                    {newValue -> HANDLER.instance().showColourStrips = newValue})
+                .controller(TickBoxControllerBuilder::create)
+                .build()
+
+            val colourStripWidthOption = Option.createBuilder<Int>()
+                .name(Component.literal("Colour Strip Width"))
+                .description(OptionDescription.of(Component.literal("The width of the colour strip next to servers.")))
+                .binding(
+                    HANDLER.defaults().colourStripWidth,
+                    {HANDLER.instance().colourStripWidth},
+                    {newValue -> HANDLER.instance().colourStripWidth = newValue})
+                .controller {opt -> IntegerSliderControllerBuilder.create(opt)
+                    .range(1, 8)
+                    .step(1)
+                }
+                .build()
+
+            val accentColourOption = Option.createBuilder<Colour>()
+                .name(Component.literal("Accent Colour"))
+                .description(OptionDescription.of(Component.literal("The accent colour used in various places.")))
+                .binding(
+                    HANDLER.defaults().accentColour,
+                    {HANDLER.instance().accentColour},
+                    {newValue -> HANDLER.instance().accentColour = newValue})
+                .controller {opt -> EnumControllerBuilder.create(opt)
+                    .enumClass(Colour::class.java)}
+                .build()
+
            return YetAnotherConfigLib.createBuilder()
                .title(Component.literal("Joinboard Settings"))
                .category(ConfigCategory.createBuilder()
@@ -98,6 +169,20 @@ class JoinboardConfig {
                        .option(hideDirectConnectOption)
                        .option(hiddenEditingOption)
                        .option(maskStyleOption)
+                       .build())
+                   .build())
+               .category(ConfigCategory.createBuilder()
+                   .name(Component.literal("Appearance"))
+                   .group(OptionGroup.createBuilder()
+                       .name(Component.literal("General"))
+                       .description(OptionDescription.of(Component.literal("General appearance settings")))
+                       .option(accentColourOption)
+                       .build())
+                   .group(OptionGroup.createBuilder()
+                       .name(Component.literal("Favourite/Stars"))
+                       .option(showStarsOption)
+                       .option(showStripsOption)
+                       .option(colourStripWidthOption)
                        .build())
                    .build())
                .save {HANDLER.save()}

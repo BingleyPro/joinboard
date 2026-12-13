@@ -25,13 +25,13 @@ Joinboard is a Minecraft mod that aims to improve the multiplayer connection scr
 
 ## Issues
 - Not everything has a setting yet.
-- The submenu border causes it to be slightly misaligned
-- Missing arrow for items that call a submenu
-- Missing colour squares for certain items in menus
+- Submenu arrow could be improved
+- Colour squares could be improved
 - Selecting a server draws a border that goes under the colour strip and doesn't cover it
 - Server data is only stored by IP address
 - Highlighting appears broken over a hidden address
 - There is no icon for the mod
+- Hover events for things behind the menu still happen when hovering over the menu
 
 # Credits
 Created by Bingley!
