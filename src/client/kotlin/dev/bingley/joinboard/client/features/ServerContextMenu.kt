@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -15,10 +16,12 @@ import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import java.awt.Menu
 
 object ServerContextMenu {
     private var menuItems = emptyList<ContextMenuItem>()
 
+    // Constants
     private const val MENU_WIDTH = 100
     private const val ITEM_HEIGHT = 18
     private const val BORDER_WIDTH = 1
@@ -32,6 +35,7 @@ object ServerContextMenu {
     data class ContextMenuItem(
         val label: String,
         val enabled: Boolean = true,
+        val checked: Boolean = false,
         val items: List<ContextMenuItem>? = null,
         val colourSquare: JoinboardConfig.Colour? = null,
         val action: (InputWithModifiers) -> Unit
@@ -55,10 +59,6 @@ object ServerContextMenu {
         ScreenEvents.AFTER_INIT.register { minecraft, screen, _, _ ->
             if (screen !is JoinMultiplayerScreen) return@register
 
-            menuState = MenuState.CLOSED
-            menuX = 0
-            menuY = 0
-
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
                 if (menuState != MenuState.CLOSED) {
                     val clickedSubmenuItem = activeSubmenu?.let { (parent, x, y) ->
@@ -75,16 +75,14 @@ object ServerContextMenu {
 
                         if (clickedItem.enabled && clickedItem.items == null) {
                             clickedItem.action(event)
-                            menuState = MenuState.CLOSED
-                            activeSubmenu = null
+                            closeMenu()
                         }
 
                         return@click false
                     }
 
                     // Clicked outside both menus
-                    menuState = MenuState.CLOSED
-                    activeSubmenu = null
+                    closeMenu()
 
                     if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
                         return@click false
@@ -121,6 +119,15 @@ object ServerContextMenu {
 
                 renderMenu(mouseX, mouseY, menuX, menuY, graphics, minecraft.font, screen, menuItems)
             }
+
+            ScreenKeyboardEvents.allowKeyPress(screen).register { screen, event ->
+                if (event.isEscape) {
+                    closeMenu()
+                    false
+                } else {
+                    true
+                }
+            }
         }
     }
 
@@ -153,13 +160,18 @@ object ServerContextMenu {
         return ITEM_HEIGHT * items.size + BORDER_WIDTH * 2
     }
 
+    private fun closeMenu() {
+        menuState = MenuState.CLOSED
+        activeSubmenu = null
+    }
+
     private fun createMenuItems(address: String, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         val server = ServerMetadataManager.getOrCreateMetadata(address)
 
         val favouriteLabel = if (server.favourite) "Unfavourite" else "Favourite"
 
         val colourItems = JoinboardConfig.Colour.entries.map { colour ->
-            ContextMenuItem(colour.name, colourSquare = colour) {
+            ContextMenuItem(colour.name, colourSquare = colour, checked = server.colour == colour) {
                 server.colour = colour
                 ServerMetadataManager.save()
             }
@@ -295,6 +307,10 @@ object ServerContextMenu {
                     9,
                     9
                 )
+            }
+
+            if (item.checked) {
+                graphics.text(font, "✓", ix2 - 12, iy1 + (ITEM_HEIGHT - font.lineHeight) / 2 + 1, 0xFFFFFFFF.toInt())
             }
         }
     }
