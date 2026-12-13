@@ -3,7 +3,7 @@
 Joinboard is a Minecraft mod that aims to improve the multiplayer connection screens.
 
 ## Features
-- Toggable hidden server IPs
+- Togglable hidden server IPs
 - Customisable settings with [YACL](https://github.com/isXander/YetAnotherConfigLib) and [Mod Menu](https://github.com/TerraformersMC/ModMenu)
 - Right-click context menus and submenus
 - Favourite stars and colour strips for servers

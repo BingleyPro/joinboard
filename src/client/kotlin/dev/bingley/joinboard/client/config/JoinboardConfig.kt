@@ -135,7 +135,7 @@ class JoinboardConfig {
 
             val colourStripWidthOption = Option.createBuilder<Int>()
                 .name(Component.literal("Colour Strip Width"))
-                .description(OptionDescription.of(Component.literal("The width of the colour strip next to servers.")))
+                .description(OptionDescription.of(Component.literal("The width of the colour strip next to servers, in pixels.")))
                 .binding(
                     HANDLER.defaults().colourStripWidth,
                     {HANDLER.instance().colourStripWidth},
