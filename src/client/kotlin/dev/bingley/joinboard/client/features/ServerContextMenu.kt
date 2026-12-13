@@ -47,13 +47,17 @@ object ServerContextMenu {
         CLOSED, MAIN
     }
 
+    private var menuState = MenuState.CLOSED
+    private var menuX = 0
+    private var menuY = 0
+
     fun register() {
         ScreenEvents.AFTER_INIT.register { minecraft, screen, _, _ ->
             if (screen !is JoinMultiplayerScreen) return@register
 
-            var menuState = MenuState.CLOSED
-            var menuX = 0
-            var menuY = 0
+            menuState = MenuState.CLOSED
+            menuX = 0
+            menuY = 0
 
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
                 if (menuState != MenuState.CLOSED) {
@@ -131,6 +135,18 @@ object ServerContextMenu {
         if (mouseY !in menuY..<menuY + getMenuHeight(items)) return null
 
         return items.getOrNull(((mouseY - (menuY + BORDER_WIDTH)) / ITEM_HEIGHT))
+    }
+
+    fun isMouseOverMenu(mouseX: Int, mouseY: Int): Boolean {
+        if (menuState == MenuState.CLOSED) return false
+
+        if (mouseX in menuX..<menuX + MENU_WIDTH && mouseY in menuY..<menuY + getMenuHeight(menuItems)) {
+            return true
+        }
+
+        val submenu = activeSubmenu ?: return false
+
+        return(submenu.parent.items != null && mouseX in submenu.x..<submenu.x + MENU_WIDTH && mouseY in submenu.y..<submenu.y + getMenuHeight(submenu.parent.items))
     }
 
     private fun getMenuHeight(items: List<ContextMenuItem>): Int {

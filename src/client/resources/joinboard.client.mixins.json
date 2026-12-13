@@ -1,18 +1,19 @@
 {
-	"required": true,
-	"package": "dev.bingley.joinboard.client.mixin",
-	"compatibilityLevel": "JAVA_25",
-	"client": [
-		"EditBoxMixin"
-	],
-	"injectors": {
-		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
-	},
-	"mixins": [
-		"ServerEntryMixin",
-		"AbstractSelectionListMixin"
-	]
+  "required": true,
+  "package": "dev.bingley.joinboard.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EditBoxMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "mixins": [
+    "AbstractSelectionListMixin",
+    "ScreenMixin",
+    "ServerEntryMixin"
+  ]
 }
