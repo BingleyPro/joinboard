@@ -40,7 +40,7 @@ I have always wanted a good mod that improves the multiplayer screen like this. 
 I also feel that any mods that do change it have some compromises. I haven't actually tested any of them, but my mod's plan is very different and I am making it how I best see it!
 
 ## How to use
-1. Download the mod from (GitHub Releases)[https://github.com/BingleyPro/joinboard/releases], or (Modrinth)[https://modrinth.com/mod/joinboard] (once it's reviewed there).
+1. Download the mod from [GitHub Releases](https://github.com/BingleyPro/joinboard/releases), or [Modrinth](https://modrinth.com/mod/joinboard) (once it's reviewed there).
 2. Place the downloaded mod into your Minecraft `mods` folder.
 3. Ensure that you have Fabric Loader, YACL, Mod Menu, and Fabric Language Kotlin. You also must be on 26.3.
 
