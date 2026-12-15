@@ -42,7 +42,7 @@ I also feel that any mods that do change it have some compromises. I haven't act
 ## How to use
 1. Download the mod from GitHub Releases, or Modrinth (once it's reviewed there).
 2. Place the downloaded mod into your Minecraft `mods` folder.
-3. Ensure that you have Fabric Loader, YACL, Mod Menu, and Fabric Language Kotlin. You also must be on 26.3.
+3. Ensure that you have Fabric API, Fabric Loader, YACL and Fabric Language Kotlin. You also must be on 26.3. (Mod Menu is optional but currently required to access the settings menu).
 
 
 # Credits

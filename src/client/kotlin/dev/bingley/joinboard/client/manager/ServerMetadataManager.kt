@@ -2,9 +2,13 @@ package dev.bingley.joinboard.client.manager
 
 import dev.bingley.joinboard.client.data.ServerMetadata
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import net.fabricmc.loader.api.FabricLoader
+import org.slf4j.LoggerFactory
+import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 object ServerMetadataManager {
     private var metadata = mutableMapOf<String, ServerMetadata>()
@@ -13,6 +17,7 @@ object ServerMetadataManager {
         .setPrettyPrinting()
         .create()
     private val filePath = FabricLoader.getInstance().configDir.resolve("joinboard/servers.json")
+    private val LOGGER = LoggerFactory.getLogger("joinboard")
 
     fun load() {
         // Load metadata from disk
@@ -20,7 +25,8 @@ object ServerMetadataManager {
             val data = Files.readString(filePath)
             try {
                 metadata = gson.fromJson(data, mapType)
-            } catch (e: Exception) {
+            } catch (e: JsonSyntaxException) {
+                LOGGER.warn("Failed to load metadata from JSON", e)
                 return
             }
         }
@@ -28,9 +34,23 @@ object ServerMetadataManager {
 
     fun save() {
         // Save metadata to disk
+
         Files.createDirectories(filePath.parent)
         val dataToSave = gson.toJson(metadata)
-        Files.writeString(filePath, dataToSave)
+        val tempPath = filePath.resolveSibling("${filePath.fileName}.tmp")
+
+        try {
+            Files.writeString(tempPath, dataToSave)
+        } catch (e: IOException) {
+            LOGGER.warn("Failed to save metadata to disk.", e)
+        }
+
+        // Create backup
+        if (Files.exists(filePath)) {
+            Files.copy(filePath, filePath.resolveSibling("${filePath.fileName}.bak"), StandardCopyOption.REPLACE_EXISTING)
+        }
+
+        Files.move(tempPath, filePath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 
     fun getMetadata(address: String): ServerMetadata? {

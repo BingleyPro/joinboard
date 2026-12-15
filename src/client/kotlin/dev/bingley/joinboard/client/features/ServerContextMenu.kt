@@ -16,7 +16,6 @@ import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
-import java.awt.Menu
 
 object ServerContextMenu {
     private var menuItems = emptyList<ContextMenuItem>()
@@ -120,8 +119,8 @@ object ServerContextMenu {
                 renderMenu(mouseX, mouseY, menuX, menuY, graphics, minecraft.font, screen, menuItems)
             }
 
-            ScreenKeyboardEvents.allowKeyPress(screen).register { screen, event ->
-                if (event.isEscape) {
+            ScreenKeyboardEvents.allowKeyPress(screen).register { _, event ->
+                if (event.isEscape && menuState == MenuState.MAIN) {
                     closeMenu()
                     false
                 } else {

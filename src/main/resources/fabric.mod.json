@@ -8,18 +8,14 @@
 		"Bingley"
 	],
 	"contact": {
-		"homepage": "https://bingley.dev"
+		"homepage": "https://bingley.dev",
+		"sources": "https://github.com/BingleyPro/joinboard",
+		"issues": "https://github.com/BingleyPro/joinboard/issues"
 	},
 	"license": "All-Rights-Reserved",
 	"icon": "assets/joinboard/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
-		"main": [
-			{
-				"value": "dev.bingley.joinboard.Joinboard",
-				"adapter": "kotlin"
-			}
-		],
 		"client": [
 			{
 				"value": "dev.bingley.joinboard.client.JoinboardClient",

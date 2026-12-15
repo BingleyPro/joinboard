@@ -56,9 +56,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 kotlin {
-	compilerOptions {
-		jvmTarget = JvmTarget.JVM_25
-	}
+	complierOptions.jvmTarget.set(JvmTarget.JVM_25)
 }
 
 java {
@@ -78,6 +76,7 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
 	}
+	archiveFileName = "joinboard-${project.version}+${project.minecraft_version}-fabric.jar"
 }
 
 // configure the maven publication
