@@ -6,7 +6,7 @@ data class ServerMetadata(
     val address: String,
     var pinned: Boolean = false,
     var favourite: Boolean = false,
-    var colour: JoinboardConfig.Colour? = null,
+    var colour: Colour? = null,
     var notes: String = "",
-    val tags: MutableList<String>? = mutableListOf()
+    val tags: MutableList<String> = mutableListOf()
 )

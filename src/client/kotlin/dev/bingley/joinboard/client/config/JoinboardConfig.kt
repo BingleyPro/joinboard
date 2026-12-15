@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.config
 
+import dev.bingley.joinboard.client.data.Colour
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionDescription
@@ -28,20 +29,6 @@ class JoinboardConfig {
 
     enum class MaskStyle {
        Asterisks, Bullets, Equals, Blank, Obfuscated
-    }
-
-    enum class Colour(val hex: String) {
-        Red("#FF5555"),
-        Blue("#5555FF"),
-        Yellow("#FFFF55"),
-        Green("#55FF55"),
-        Turquoise("#55FFF0");
-
-        val rgb: Int
-            get() = hex.removePrefix("#").toInt(16)
-
-        val opaque: Int
-            get() = 0xFF000000.toInt() or rgb
     }
 
     @SerialEntry
@@ -73,8 +60,8 @@ class JoinboardConfig {
 
         fun createScreen(parent: Screen): Screen {
             val hideAddressOption = Option.createBuilder<Boolean>()
-            .name(Component.literal("Hide Server Addresses"))
-                .description(OptionDescription.of(Component.literal("Whether server addresses should be hidden by default when viewing them.")))
+            .name(Component.translatable("joinboard.config.hide_addresses"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.hide_addresses.description")))
                 .binding(
                     HANDLER.defaults().hideServerAddresses,
                     {HANDLER.instance().hideServerAddresses},
@@ -83,8 +70,8 @@ class JoinboardConfig {
                 .build()
 
             val hideDirectConnectOption = Option.createBuilder<Boolean>()
-                .name(Component.literal("Hide Direct Connection Server Addresses"))
-                .description(OptionDescription.of(Component.literal("Whether server addresses on the direct connection should be hidden by default when viewing them.")))
+                .name(Component.translatable("joinboard.config.hide_dc_addresses"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.hide_dc_addresses.description")))
                 .binding(
                     HANDLER.defaults().hideDirectConnect,
                     {HANDLER.instance().hideDirectConnect},
@@ -93,8 +80,8 @@ class JoinboardConfig {
                 .build()
 
             val hiddenEditingOption = Option.createBuilder<Boolean>()
-                .name(Component.literal("Allow Hidden Editing"))
-                .description(OptionDescription.of(Component.literal("Whether server addresses can be edited when hidden.")))
+                .name(Component.translatable("joinboard.config.allow_hidden_editing"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.allow_hidden_editing.description")))
                 .binding(
                     HANDLER.defaults().allowHiddenEditing,
                     {HANDLER.instance().allowHiddenEditing},
@@ -103,7 +90,7 @@ class JoinboardConfig {
                 .build()
 
             val maskStyleOption = Option.createBuilder<MaskStyle>()
-                .name(Component.literal("Masking Character Style"))
+                .name(Component.translatable("joinboard.config.mask_character_style"))
                 .description { value ->
                     val image = when (value) {
                         MaskStyle.Asterisks -> "asterisks.png"
@@ -114,18 +101,14 @@ class JoinboardConfig {
                     }
 
                     val builder = OptionDescription.createBuilder()
-                        .text(Component.literal("The style of masking to use for hidden server addresses."))
+                        .text(Component.translatable("joinboard.config.mask_character_style.description"))
 
                     val identifier = Identifier.fromNamespaceAndPath(
                         "joinboard",
                         "config/mask_$image"
                     )
 
-                    if (false) {
-                        builder.webpImage(identifier)
-                    } else {
-                        builder.image(identifier, 1976, 452)
-                    }
+                    builder.image(identifier, 1976, 452)
 
                     builder.build()
                 }
@@ -138,8 +121,8 @@ class JoinboardConfig {
                 .build()
 
             val showStarsOption = Option.createBuilder<Boolean>()
-                .name(Component.literal("Show Favourite Stars"))
-                .description(OptionDescription.of(Component.literal("Shows stars next to favourite servers.")))
+                .name(Component.translatable("joinboard.config.show_favourite_stars"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.show_favourite_stars.description")))
                 .binding(
                     HANDLER.defaults().showFavouriteStars,
                     {HANDLER.instance().showFavouriteStars},
@@ -148,8 +131,8 @@ class JoinboardConfig {
                 .build()
 
             val showStripsOption = Option.createBuilder<Boolean>()
-                .name(Component.literal("Show Colour Strips"))
-                .description(OptionDescription.of(Component.literal("Shows colour strips next to servers.")))
+                .name(Component.translatable("joinboard.config.show_colour_strips"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.show_colour_strips.description")))
                 .binding(
                     HANDLER.defaults().showColourStrips,
                     {HANDLER.instance().showColourStrips},
@@ -158,8 +141,8 @@ class JoinboardConfig {
                 .build()
 
             val colourStripWidthOption = Option.createBuilder<Int>()
-                .name(Component.literal("Colour Strip Width"))
-                .description(OptionDescription.of(Component.literal("The width of the colour strip next to servers, in pixels.")))
+                .name(Component.translatable("joinboard.config.colour_strip_width"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.colour_strip_width.description")))
                 .binding(
                     HANDLER.defaults().colourStripWidth,
                     {HANDLER.instance().colourStripWidth},
@@ -171,8 +154,8 @@ class JoinboardConfig {
                 .build()
 
             val accentColourOption = Option.createBuilder<Colour>()
-                .name(Component.literal("Accent Colour"))
-                .description(OptionDescription.of(Component.literal("The accent colour used in various places.")))
+                .name(Component.translatable("joinboard.config.accent_colour"))
+                .description(OptionDescription.of(Component.translatable("joinboard.config.accent_colour.description")))
                 .binding(
                     HANDLER.defaults().accentColour,
                     {HANDLER.instance().accentColour},
@@ -182,13 +165,12 @@ class JoinboardConfig {
                 .build()
 
            return YetAnotherConfigLib.createBuilder()
-               .title(Component.literal("Joinboard Settings"))
+               .title(Component.translatable("joinboard.config.title"))
                .category(ConfigCategory.createBuilder()
-                   .name(Component.literal("Privacy"))
-                   .tooltip(Component.literal("Privacy settings"))
+                   .name(Component.translatable("joinboard.config.category.privacy"))
                    .group(OptionGroup.createBuilder()
-                       .name(Component.literal("IP Hiding"))
-                       .description(OptionDescription.of(Component.literal("Description here")))
+                       .name(Component.translatable("joinboard.config.option.ip_hiding"))
+                       .description(OptionDescription.of(Component.translatable("joinboard.config.option.ip_hiding.description")))
                        .option(hideAddressOption)
                        .option(hideDirectConnectOption)
                        .option(hiddenEditingOption)
@@ -196,14 +178,14 @@ class JoinboardConfig {
                        .build())
                    .build())
                .category(ConfigCategory.createBuilder()
-                   .name(Component.literal("Appearance"))
+                   .name(Component.translatable("joinboard.config.category.appearance"))
                    .group(OptionGroup.createBuilder()
-                       .name(Component.literal("General"))
-                       .description(OptionDescription.of(Component.literal("General appearance settings")))
+                       .name(Component.translatable("joinboard.config.option.general"))
+                       .description(OptionDescription.of(Component.translatable("joinboard.config.option.general.description")))
                        .option(accentColourOption)
                        .build())
                    .group(OptionGroup.createBuilder()
-                       .name(Component.literal("Favourite/Stars"))
+                       .name(Component.translatable("joinboard.config.option.favourite_stars"))
                        .option(showStarsOption)
                        .option(showStripsOption)
                        .option(colourStripWidthOption)

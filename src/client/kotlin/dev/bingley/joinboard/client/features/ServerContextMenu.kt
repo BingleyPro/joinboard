@@ -2,6 +2,9 @@ package dev.bingley.joinboard.client.features
 
 import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.config.JoinboardConfig
+import dev.bingley.joinboard.client.data.Colour
+import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
+import dev.bingley.joinboard.client.gui.menu.Submenu
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
@@ -31,20 +34,7 @@ object ServerContextMenu {
 
     private val config = JoinboardConfig.HANDLER.instance()
 
-    data class ContextMenuItem(
-        val label: String,
-        val enabled: Boolean = true,
-        val checked: Boolean = false,
-        val items: List<ContextMenuItem>? = null,
-        val colourSquare: JoinboardConfig.Colour? = null,
-        val action: (InputWithModifiers) -> Unit
-    )
 
-    data class Submenu(
-        val parent: ContextMenuItem,
-        val x: Int,
-        val y: Int
-    )
 
     enum class MenuState {
         CLOSED, MAIN
@@ -167,17 +157,17 @@ object ServerContextMenu {
     private fun createMenuItems(address: String, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         val server = ServerMetadataManager.getOrCreateMetadata(address)
 
-        val favouriteLabel = if (server.favourite) "Unfavourite" else "Favourite"
+            val favouriteLabel = Component.translatable(if (server.favourite) "joinboard.menu.favourite" else "joinboard.menu.unfavourite")
 
-        val colourItems = JoinboardConfig.Colour.entries.map { colour ->
-            ContextMenuItem(colour.name, colourSquare = colour, checked = server.colour == colour) {
+        val colourItems = Colour.entries.map { colour ->
+            ContextMenuItem(colour.displayName, colourSquare = colour, checked = server.colour == colour) {
                 server.colour = colour
                 ServerMetadataManager.save()
             }
         }
 
         return listOf(
-            ContextMenuItem("Edit") { input ->
+            ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
                 val editButton = screen.children().filterIsInstance<Button>().firstOrNull {
                     it.message == Component.translatable(
                         "selectServer.edit"
@@ -190,8 +180,8 @@ object ServerContextMenu {
                 ServerMetadataManager.save()
             },
             ContextMenuItem(
-                "Set Colour", items = colourItems +
-                    ContextMenuItem("Remove") {
+                Component.translatable("joinboard.menu.set_colour"), items = colourItems +
+                    ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
                         server.colour = null
                         ServerMetadataManager.save()
                     }

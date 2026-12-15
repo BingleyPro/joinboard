@@ -26,7 +26,7 @@ object ServerMetadataManager {
             try {
                 metadata = gson.fromJson(data, mapType)
             } catch (e: JsonSyntaxException) {
-                LOGGER.warn("Failed to load metadata from JSON", e)
+                LOGGER.warn("Failed to load metadata from JSON.", e)
                 return
             }
         }

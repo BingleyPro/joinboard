@@ -1,0 +1,49 @@
+{
+  "joinboard.color.red": "Red",
+  "joinboard.color.blue": "Blue",
+  "joinboard.color.green": "Green",
+  "joinboard.color.yellow": "Yellow",
+  "joinboard.color.turquoise": "Turquoise",
+
+  "joinboard.menu.favourite": "Favorite",
+  "joinboard.menu.unfavourite": "Unfavorite",
+  "joinboard.menu.set_colour": "Set Color",
+  "joinboard.menu.remove": "Remove",
+  "joinboard.menu.edit": "Edit",
+
+  "joinboard.config.title": "Joinboard Settings",
+  "joinboard.config.category.privacy": "Privacy",
+  "joinboard.config.category.appearance": "Appearance",
+
+  "joinboard.config.option.ip_hiding": "IP Hiding",
+  "joinboard.config.option.ip_hiding.description": "Settings for the IP hiding feature.",
+
+  "joinboard.config.option.general": "General",
+  "joinboard.config.option.general.description": "General appearance settings.",
+
+  "joinboard.config.option.favourite_stars": "Favorite/Stars",
+
+  "joinboard.config.hide_addresses": "Hide Server Addresses",
+  "joinboard.config.hide_addresses.description": "Whether server addresses should be hidden by default when viewing them.",
+
+  "joinboard.config.hide_dc_addresses": "Hide Direct Connection Server Addresses",
+  "joinboard.config.hide_dc_addresses.description": "Whether server addresses on the direct connection should be hidden by default when viewing them.",
+
+  "joinboard.config.allow_hidden_editing": "Allow Hidden Editing",
+  "joinboard.config.allow_hidden_editing.description": "Whether server addresses can be edited when hidden.",
+
+  "joinboard.config.mask_character_style": "Masking Character Style",
+  "joinboard.config.mask_character_style.description": "The style of masking to use for hidden server addresses.",
+
+  "joinboard.config.show_colour_strips": "Show Color Strips",
+  "joinboard.config.show_colour_strips.description": "Shows color strips next to servers.",
+
+  "joinboard.config.show_favourite_stars": "Show Favorite Stars",
+  "joinboard.config.show_favourite_stars.description": "Shows stars next to favorite servers.",
+
+  "joinboard.config.colour_strip_width": "Color Strip Width",
+  "joinboard.config.colour_strip_width.description": "The width of the color strip next to servers, in pixels.",
+
+  "joinboard.config.accent_colour": "Accent Color",
+  "joinboard.config.accent_colour.description": "The accent color used in various places."
+}
