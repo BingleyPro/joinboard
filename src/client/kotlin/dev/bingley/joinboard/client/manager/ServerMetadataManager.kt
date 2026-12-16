@@ -43,6 +43,7 @@ object ServerMetadataManager {
             Files.writeString(tempPath, dataToSave)
         } catch (e: IOException) {
             LOGGER.warn("Failed to save metadata to disk.", e)
+            return
         }
 
         // Create backup

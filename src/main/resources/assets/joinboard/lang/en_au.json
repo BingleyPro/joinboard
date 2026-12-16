@@ -1,9 +1,9 @@
 {
-  "joinboard.color.red": "Red",
-  "joinboard.color.blue": "Blue",
-  "joinboard.color.green": "Green",
-  "joinboard.color.yellow": "Yellow",
-  "joinboard.color.turquoise": "Turquoise",
+  "joinboard.colour.red": "Red",
+  "joinboard.colour.blue": "Blue",
+  "joinboard.colour.green": "Green",
+  "joinboard.colour.yellow": "Yellow",
+  "joinboard.colour.turquoise": "Turquoise",
 
   "joinboard.menu.favourite": "Favourite",
   "joinboard.menu.unfavourite": "Unfavourite",

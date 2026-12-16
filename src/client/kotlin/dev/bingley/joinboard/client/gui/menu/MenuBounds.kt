@@ -5,9 +5,13 @@ data class MenuBounds (
     val y: Int,
     val width: Int,
     val height: Int,
-
+) {
     val right: Int
         get() = x + width
     val bottom: Int
         get() = y + height
-)
+
+    fun contains(mouseX: Int, mouseY: Int): Boolean {
+        return mouseX in x..<right && mouseY in y..<bottom
+    }
+}
