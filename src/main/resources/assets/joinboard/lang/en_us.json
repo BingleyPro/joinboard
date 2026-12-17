@@ -11,6 +11,9 @@
   "joinboard.menu.remove": "Remove",
   "joinboard.menu.edit": "Edit",
 
+  "joinboard.history.title": "Server History",
+  "joinboard.history.button": "History",
+
   "joinboard.config.title": "Joinboard Settings",
   "joinboard.config.category.privacy": "Privacy",
   "joinboard.config.category.appearance": "Appearance",

@@ -1,0 +1,15 @@
+package dev.bingley.joinboard.client.gui.components
+
+import dev.bingley.joinboard.client.manager.ServerHistoryManager
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.ObjectSelectionList
+
+class ServerHistoryList(
+    minecraft: Minecraft, width: Int, height: Int, y: Int
+) : ObjectSelectionList<ServerHistoryListEntry>(minecraft, width, height, y, 36) {
+    init {
+        ServerHistoryManager.getEntries().forEach { entry ->
+            addEntry(ServerHistoryListEntry(entry))
+        }
+    }
+}

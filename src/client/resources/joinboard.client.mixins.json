@@ -13,6 +13,7 @@
   },
   "mixins": [
     "AbstractSelectionListMixin",
+    "ConnectScreenAccessor",
     "JoinMultiplayerScreenMixin",
     "ScreenMixin",
     "ServerEntryMixin"
