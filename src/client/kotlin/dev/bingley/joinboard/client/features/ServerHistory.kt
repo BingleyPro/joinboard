@@ -53,13 +53,23 @@ object ServerHistory {
                     it.message.contents == Component.translatable("selectServer.edit").contents
                 } ?: return@register
 
-            val historyButton = Button.builder(Component.literal("H")) {
-                minecraft.gui.setScreen(ServerHistoryScreen(screen))
-            }
-                .bounds(editButton.x - editButton.height - 4, editButton.y, editButton.height, editButton.height)
-                .build()
+            var historyButton = Screens.getWidgets(screen)
+                .filterIsInstance<Button>()
+                .firstOrNull {
+                    it.message.contents == Component.literal("H").contents
+                }
 
-            Screens.getWidgets(screen).add(historyButton)
+            if (historyButton != null) {
+                return@register
+            } else {
+                historyButton = Button.builder(Component.literal("H")) {
+                    minecraft.gui.setScreen(ServerHistoryScreen(screen))
+                }
+                    .bounds(editButton.x - editButton.height - 4, editButton.y, editButton.height, editButton.height)
+                    .build()
+
+                Screens.getWidgets(screen).add(historyButton)
+            }
         }
     }
 

@@ -13,6 +13,8 @@
 
   "joinboard.history.title": "Server History",
   "joinboard.history.button": "History",
+  "joinboard.history.attempt": "%s attempt",
+  "joinboard.history.attempts": "%s attempts",
 
   "joinboard.config.title": "Joinboard Settings",
   "joinboard.config.category.privacy": "Privacy",

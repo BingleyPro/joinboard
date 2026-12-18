@@ -15,6 +15,8 @@ class ServerHistoryScreen(
     override fun init() {
         historyList = ServerHistoryList(minecraft, width, height - 72, 32)
 
+        addRenderableWidget(historyList)
+
         addRenderableWidget(
             Button.builder(CommonComponents.GUI_BACK) {
                 onClose()
@@ -31,6 +33,6 @@ class ServerHistoryScreen(
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         super.extractRenderState(graphics, mouseX, mouseY, a)
 
-        graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFF.toInt())
+        graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFFF.toInt())
     }
 }
