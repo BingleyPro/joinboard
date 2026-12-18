@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.config
 
+import dev.bingley.joinboard.client.config.categories.PrivacyCategory
 import dev.bingley.joinboard.client.data.Colour
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.Option
@@ -62,36 +63,6 @@ class JoinboardConfig {
             .build()
 
         fun createScreen(parent: Screen): Screen {
-            val hideAddressOption = Option.createBuilder<Boolean>()
-            .name(Component.translatable("joinboard.config.hide_addresses"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.hide_addresses.description")))
-                .binding(
-                    HANDLER.defaults().hideServerAddresses,
-                    {HANDLER.instance().hideServerAddresses},
-                    {newValue -> HANDLER.instance().hideServerAddresses = newValue})
-                .controller(TickBoxControllerBuilder::create)
-                .build()
-
-            val hideDirectConnectOption = Option.createBuilder<Boolean>()
-                .name(Component.translatable("joinboard.config.hide_dc_addresses"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.hide_dc_addresses.description")))
-                .binding(
-                    HANDLER.defaults().hideDirectConnect,
-                    {HANDLER.instance().hideDirectConnect},
-                    {newValue -> HANDLER.instance().hideDirectConnect = newValue})
-                .controller(TickBoxControllerBuilder::create)
-                .build()
-
-            val hiddenEditingOption = Option.createBuilder<Boolean>()
-                .name(Component.translatable("joinboard.config.allow_hidden_editing"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.allow_hidden_editing.description")))
-                .binding(
-                    HANDLER.defaults().allowHiddenEditing,
-                    {HANDLER.instance().allowHiddenEditing},
-                    {newValue -> HANDLER.instance().allowHiddenEditing = newValue})
-                .controller(TickBoxControllerBuilder::create)
-                .build()
-
             val maskStyleOption = Option.createBuilder<MaskStyle>()
                 .name(Component.translatable("joinboard.config.mask_character_style"))
                 .description { value ->
@@ -123,38 +94,17 @@ class JoinboardConfig {
                     .enumClass(MaskStyle::class.java)}
                 .build()
 
-            val showStarsOption = Option.createBuilder<Boolean>()
-                .name(Component.translatable("joinboard.config.show_favourite_stars"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.show_favourite_stars.description")))
-                .binding(
-                    HANDLER.defaults().showFavouriteStars,
-                    {HANDLER.instance().showFavouriteStars},
-                    {newValue -> HANDLER.instance().showFavouriteStars = newValue})
-                .controller(TickBoxControllerBuilder::create)
-                .build()
+            val showStarsOption = ConfigOptions.booleanOption(
+                "show_favourite_stars",JoinboardConfig::showFavouriteStars
+            )
 
-            val showStripsOption = Option.createBuilder<Boolean>()
-                .name(Component.translatable("joinboard.config.show_colour_strips"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.show_colour_strips.description")))
-                .binding(
-                    HANDLER.defaults().showColourStrips,
-                    {HANDLER.instance().showColourStrips},
-                    {newValue -> HANDLER.instance().showColourStrips = newValue})
-                .controller(TickBoxControllerBuilder::create)
-                .build()
+            val showStripsOption = ConfigOptions.booleanOption(
+                "show_colour_strips",JoinboardConfig::showColourStrips
+            )
 
-            val colourStripWidthOption = Option.createBuilder<Int>()
-                .name(Component.translatable("joinboard.config.colour_strip_width"))
-                .description(OptionDescription.of(Component.translatable("joinboard.config.colour_strip_width.description")))
-                .binding(
-                    HANDLER.defaults().colourStripWidth,
-                    {HANDLER.instance().colourStripWidth},
-                    {newValue -> HANDLER.instance().colourStripWidth = newValue})
-                .controller {opt -> IntegerSliderControllerBuilder.create(opt)
-                    .range(1, 8)
-                    .step(1)
-                }
-                .build()
+            val colourStripWidthOption = ConfigOptions.integerSliderOption(
+                "colour_strip_width",JoinboardConfig::colourStripWidth, 1, 8, 1
+            )
 
             val accentColourOption = Option.createBuilder<Colour>()
                 .name(Component.translatable("joinboard.config.accent_colour"))
@@ -169,17 +119,7 @@ class JoinboardConfig {
 
            return YetAnotherConfigLib.createBuilder()
                .title(Component.translatable("joinboard.config.title"))
-               .category(ConfigCategory.createBuilder()
-                   .name(Component.translatable("joinboard.config.category.privacy"))
-                   .group(OptionGroup.createBuilder()
-                       .name(Component.translatable("joinboard.config.option.ip_hiding"))
-                       .description(OptionDescription.of(Component.translatable("joinboard.config.option.ip_hiding.description")))
-                       .option(hideAddressOption)
-                       .option(hideDirectConnectOption)
-                       .option(hiddenEditingOption)
-                       .option(maskStyleOption)
-                       .build())
-                   .build())
+               .category(PrivacyCategory.create())
                .category(ConfigCategory.createBuilder()
                    .name(Component.translatable("joinboard.config.category.appearance"))
                    .group(OptionGroup.createBuilder()

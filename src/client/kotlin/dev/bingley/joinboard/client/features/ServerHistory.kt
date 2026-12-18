@@ -7,15 +7,19 @@ import dev.bingley.joinboard.client.mixin.ConnectScreenAccessor
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.SpriteIconButton
+import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.ConnectScreen
 import net.minecraft.client.gui.screens.DisconnectedScreen
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 
 object ServerHistory {
     private var pendingAddress: String? = null
+
+    private val historyIcon = Identifier.fromNamespaceAndPath("joinboard", "history_icon")
 
     fun register() {
         ClientPlayConnectionEvents.JOIN.register { listener, _, _ ->
@@ -56,20 +60,28 @@ object ServerHistory {
             var historyButton = Screens.getWidgets(screen)
                 .filterIsInstance<Button>()
                 .firstOrNull {
-                    it.message.contents == Component.literal("H").contents
+                    it.message.contents == Component.translatable("joinboard.history.title").contents
                 }
 
-            if (historyButton != null) {
-                return@register
-            } else {
-                historyButton = Button.builder(Component.literal("H")) {
+            if (historyButton == null) {
+                historyButton = SpriteIconButton.builder(Component.translatable("joinboard.history.title"), {
                     minecraft.gui.setScreen(ServerHistoryScreen(screen))
-                }
-                    .bounds(editButton.x - editButton.height - 4, editButton.y, editButton.height, editButton.height)
+                }, true)
+                    .sprite(historyIcon, 12, 12)
+                    .size(editButton.height, editButton.height)
                     .build()
 
                 Screens.getWidgets(screen).add(historyButton)
+
+                historyButton.setTooltip(
+                    Tooltip.create(Component.translatable("joinboard.history.tooltip")
+                ))
             }
+
+            historyButton.setPosition(
+                editButton.x - editButton.height - 4,
+                editButton.y
+            )
         }
     }
 

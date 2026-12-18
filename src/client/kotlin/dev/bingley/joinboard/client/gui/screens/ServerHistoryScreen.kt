@@ -34,5 +34,11 @@ class ServerHistoryScreen(
         super.extractRenderState(graphics, mouseX, mouseY, a)
 
         graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFFF.toInt())
+
+        if (historyList.children().isEmpty()) {
+            graphics.centeredText(font, Component.translatable("joinboard.history.empty"), width / 2, height / 2 - 10, 0xFFFFFFFF.toInt())
+
+            graphics.centeredText(font, Component.translatable("joinboard.history.empty.description"), width / 2, height / 2 + 4, 0xFFAAAAAA.toInt())
+        }
     }
 }

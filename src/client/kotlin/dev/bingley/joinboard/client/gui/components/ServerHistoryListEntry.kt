@@ -60,9 +60,9 @@ class ServerHistoryListEntry(
                 }
 
                 when (result) {
-                    ServerJoinResult.SUCCESS -> Component.literal("Successful").withStyle(ChatFormatting.GREEN)
-                    ServerJoinResult.FAIL -> Component.literal("Failed").withStyle(ChatFormatting.RED)
-                    ServerJoinResult.ABORTED -> Component.literal("Cancelled").withStyle(ChatFormatting.YELLOW)
+                    ServerJoinResult.SUCCESS -> Component.translatable("joinboard.history.successful").withStyle(ChatFormatting.GREEN)
+                    ServerJoinResult.FAIL -> Component.translatable("joinboard.history.failed").withStyle(ChatFormatting.RED)
+                    ServerJoinResult.ABORTED -> Component.translatable("joinboard.history.cancelled").withStyle(ChatFormatting.YELLOW)
                 }
                     .append(Component.literal(multiplier)
                         .withStyle(ChatFormatting.WHITE))
@@ -75,12 +75,12 @@ class ServerHistoryListEntry(
 
         if (extraCount > 1) {
             lines.add(
-                Component.literal("+ $extraCount more attempts")
+                Component.translatable("joinboard.history.hidden_attempts", extraCount)
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
             )
         } else if (extraCount == 1) {
             lines.add(
-                Component.literal("+ 1 more attempt")
+                Component.translatable("joinboard.history.hidden_attempts", extraCount)
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
             )
         }
@@ -97,11 +97,11 @@ class ServerHistoryListEntry(
             Component.translatable("joinboard.history.attempts", entry.attemptCount)
         }
 
-        val availableWidth = width - font.width(attemptText) - 8
+        val availableWidth = width - font.width(attemptText) - 16
         val addressText = font.plainSubstrByWidth(entry.address, availableWidth)
 
         val attemptX = contentX + width - font.width(attemptText) - 4
-        val attemptY = contentY + 3
+        val attemptY = contentY + 2
 
         graphics.text(font, addressText, contentX + 4, contentY + 4, 0xFFFFFFFF.toInt())
 
@@ -118,6 +118,6 @@ class ServerHistoryListEntry(
     }
 
     override fun getNarration(): Component {
-        return Component.literal("Server history entry")
+        return Component.translatable("Server history entry")
     }
 }
