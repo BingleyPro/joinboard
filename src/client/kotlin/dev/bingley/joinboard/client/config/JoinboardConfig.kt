@@ -46,6 +46,9 @@ class JoinboardConfig {
     @SerialEntry
     var accentColour = Colour.Turquoise
 
+    @SerialEntry
+    var combineJoinAttemptTooltips = true
+
     companion object {
         val HANDLER = ConfigClassHandler.createBuilder(
             JoinboardConfig::class.java
