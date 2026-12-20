@@ -78,8 +78,7 @@ class ServerHistoryListEntry(
                         Component.literal(" - ")
                             .withStyle(ChatFormatting.WHITE)
                     )
-                    .append(text)
-                        .withStyle(ChatFormatting.WHITE)
+                    .append(text.withStyle(ChatFormatting.WHITE))
             }
             .toMutableList()
 

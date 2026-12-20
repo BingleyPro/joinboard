@@ -17,10 +17,8 @@ object ContextMenuRenderer {
 
         renderMenu(menu, graphics, font, menu.bounds, menu.items)
 
-        menu.activeSubmenu?.let { (parent, x, y) ->
+        menu.activeSubmenu?.let { (parent, bounds) ->
             parent.items?.let { items ->
-                val bounds = MenuBounds(x, y, MenuStyle.MENU_WIDTH, MenuStyle.ITEM_HEIGHT * items.size + MenuStyle.BORDER_WIDTH * 2)
-
                 renderMenu(menu, graphics, font, bounds, items)
             }
         }
@@ -84,14 +82,14 @@ object ContextMenuRenderer {
 
             val textColour = if (item.enabled) 0xFFFFFFFF.toInt() else 0xFF2A2A2F.toInt()
 
-            graphics.text(font, item.label, textX1 + 6, iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1, textColour)
+            graphics.text(font, item.label, textX1 + MenuStyle.HORIZONTAL_PADDING, iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1, textColour)
 
             if (item.items != null) {
                 // Draw submenu arrow
                 graphics.blitSprite(
                     RenderPipelines.GUI_TEXTURED,
                     ARROW,
-                    ix1 + MenuStyle.MENU_WIDTH - 14,
+                    ix2 - 14,
                     iy1 + 5,
                     9,
                     9

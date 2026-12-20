@@ -28,7 +28,7 @@ class JoinboardConfigScreen(config: YetAnotherConfigLib, parent: Screen) : YACLS
                         }
                     },
                     Component.translatable("joinboard.config.max_history_entries.confirm"),
-                    Component.translatable("joinboard.config.max_history_entries.confirm", oldLimit, newLimit, removalCount)
+                    Component.translatable("joinboard.config.max_history_entries.confirm.description", oldLimit, newLimit, removalCount)
                     )
                 )
                 return

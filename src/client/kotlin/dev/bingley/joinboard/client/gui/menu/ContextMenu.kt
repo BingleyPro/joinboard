@@ -49,8 +49,8 @@ class ContextMenu {
     }
 
     fun updateHover(mouseX: Int, mouseY: Int, screenWidth: Int, screenHeight: Int) {
-        val submenuItem = activeSubmenu?.let { (parent, x, y) ->
-            parent.items?.let { getItemAt(mouseX, mouseY, x, y, it) }
+        val submenuItem = activeSubmenu?.let { (parent, bounds) ->
+            parent.items?.let { getItemAt(mouseX, mouseY, bounds, it) }
         }
 
         val mainItem = getItemAt(mouseX, mouseY)
@@ -60,23 +60,26 @@ class ContextMenu {
         if (mainItem != null && mainItem.enabled && submenuItem == null) {
             // Update active submenu
             if (mainItem.items != null) {
-                val thisMenuHeight = getMenuHeight(mainItem.items)
+                if (activeSubmenu?.parent === mainItem) return
 
-                val newX = if (screenWidth - (x + width) >= width) {
+                val submenuWidth = calculateWidth(mainItem.items)
+                val submenuHeight = getMenuHeight(mainItem.items)
+
+                val newX = if (screenWidth - bounds.right >= submenuWidth) {
                     // Enough room for menu on right
-                    x + width
+                    bounds.right
 
                 } else {
                     // Place menu on left
-                    x - width
+                    bounds.x - submenuWidth
                 }
 
                 val index = items.indexOf(mainItem)
                 val itemY = y + index * MenuStyle.ITEM_HEIGHT
 
-                val newY = itemY.coerceIn(0, (screenHeight - thisMenuHeight).coerceAtLeast(0))
+                val newY = itemY.coerceIn(0, (screenHeight - submenuHeight).coerceAtLeast(0))
 
-                activeSubmenu = Submenu(mainItem, newX, newY, calculateWidth(mainItem.items))
+                activeSubmenu = Submenu(mainItem, MenuBounds(newX, newY, submenuWidth, submenuHeight))
             } else {
                 activeSubmenu = null
             }
@@ -86,12 +89,12 @@ class ContextMenu {
     fun handleClick(event: MouseButtonEvent): Boolean {
         if (!isOpen) return false
 
-        val clickedSubmenuItem = activeSubmenu?.let { (parent, x, y) ->
-            parent.items?.let { getItemAt(event.x.toInt(), event.y.toInt(), x, y, it) }
+        val clickedSubmenuItem = activeSubmenu?.let { (parent, bounds) ->
+            parent.items?.let { getItemAt(event.x.toInt(), event.y.toInt(), bounds, it) }
         }
 
         val clickedMainItem =
-            getItemAt(event.x.toInt(), event.y.toInt(), x, y, items)
+            getItemAt(event.x.toInt(), event.y.toInt(), bounds, items)
 
         val clickedItem = clickedSubmenuItem ?: clickedMainItem
 
@@ -112,21 +115,16 @@ class ContextMenu {
         return event.button() != InputConstants.MOUSE_BUTTON_RIGHT
     }
 
-    private fun getItemAt(mouseX: Int, mouseY: Int, x: Int = this.x, y: Int = this.y, items: List<ContextMenuItem> = this.items): ContextMenuItem? {
-        val bounds = MenuBounds(x, y, width, getMenuHeight(items))
+    private fun getItemAt(mouseX: Int, mouseY: Int, bounds: MenuBounds = this.bounds, items: List<ContextMenuItem> = this.items): ContextMenuItem? {
         if (!bounds.contains(mouseX, mouseY)) return null
 
-        return items.getOrNull(((mouseY - (y + MenuStyle.BORDER_WIDTH)) / MenuStyle.ITEM_HEIGHT))
+        return items.getOrNull(((mouseY - (bounds.y + MenuStyle.BORDER_WIDTH)) / MenuStyle.ITEM_HEIGHT))
     }
 
     fun isMouseOver(mouseX: Int, mouseY: Int): Boolean {
         if (!isOpen) return false
 
-        if (bounds.contains(mouseX, mouseY)) return true
-
-        val submenu = activeSubmenu ?: return false
-
-        return(submenu.parent.items != null && mouseX in submenu.x..<submenu.x + width && mouseY in submenu.y..<submenu.y + getMenuHeight(submenu.parent.items))
+        return bounds.contains(mouseX, mouseY) || activeSubmenu?.bounds?.contains(mouseX, mouseY) == true
     }
 
     private fun getMenuHeight(items: List<ContextMenuItem> = this.items): Int {
@@ -137,7 +135,7 @@ class ContextMenu {
         val font = Minecraft.getInstance().font
 
         return (items.maxOfOrNull { item ->
-            val padding = MenuStyle.HORZIONTAL_PADDING * 2
+            val padding = MenuStyle.HORIZONTAL_PADDING * 2
             val borders = MenuStyle.BORDER_WIDTH * 2
             val colourSquare = if (item.colourSquare != null) MenuStyle.COLOUR_SQUARE_PADDING else 0
             val submenuArrow = if (item.items != null) MenuStyle.SUBMENU_ARROW_SIZE else 0
