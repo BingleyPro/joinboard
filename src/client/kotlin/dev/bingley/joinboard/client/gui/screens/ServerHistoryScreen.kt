@@ -2,6 +2,7 @@ package dev.bingley.joinboard.client.gui.screens
 
 import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
+import dev.bingley.joinboard.client.features.ServerHistory
 import dev.bingley.joinboard.client.gui.components.ServerHistoryList
 import dev.bingley.joinboard.client.gui.components.ServerHistoryListEntry
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
@@ -11,10 +12,12 @@ import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.ConnectScreen
+import net.minecraft.client.gui.screens.ManageServerScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.multiplayer.ServerData
+import net.minecraft.client.multiplayer.ServerList
 import net.minecraft.client.multiplayer.resolver.ServerAddress
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
@@ -64,6 +67,8 @@ class ServerHistoryScreen(
     }
 
     fun joinServer(entry: ServerHistoryEntry) {
+        ServerHistory.beginAttempt(entry.address)
+
         ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(entry.address), ServerData("", entry.address, ServerData.Type.OTHER), false, null)
     }
 
@@ -130,7 +135,7 @@ class ServerHistoryScreen(
                 joinServer(entry)
             },
             ContextMenuItem(Component.translatable("joinboard.menu.add_to_server_list")) {
-                TODO() // add to server list
+                addServer(entry)
             },
             ContextMenuItem(Component.translatable("joinboard.menu.copy_address")) {
                 minecraft.keyboardHandler.clipboard = entry.address
@@ -138,12 +143,37 @@ class ServerHistoryScreen(
             ContextMenuItem(persistenceLabel) {
                 entry.persistent = !entry.persistent
                 ServerHistoryManager.save()
+                historyList.refresh()
             },
             ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
                 ServerHistoryManager.remove(entry)
-                ServerHistoryManager.save()
                 historyList.refresh()
             }
         )
+    }
+
+    private fun addServer(entry: ServerHistoryEntry) {
+        val data = ServerData("", entry.address, ServerData.Type.OTHER)
+
+        val screen = ManageServerScreen(this, Component.translatable("manageServer.add.title"), { confirmed ->
+            if (confirmed) {
+                val servers = ServerList(minecraft)
+                servers.load()
+
+                val existing = servers.unhide(data.ip)
+
+                if (existing != null) {
+                    existing.copyNameIconFrom(data)
+                } else {
+                    servers.add(data, false)
+                }
+
+                servers.save()
+            }
+
+            minecraft.gui.setScreen(this)
+        }, data)
+
+        minecraft.gui.setScreen(screen)
     }
 }

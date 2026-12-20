@@ -27,8 +27,8 @@ class JoinboardConfigScreen(config: YetAnotherConfigLib, parent: Screen) : YACLS
                             super.finishOrSave()
                         }
                     },
-                    Component.literal("Reduce history limit?"),
-                    Component.literal("Reducing your history limit from $oldLimit to $newLimit will remove $removalCount history entries.")
+                    Component.translatable("joinboard.config.max_history_entries.confirm"),
+                    Component.translatable("joinboard.config.max_history_entries.confirm", oldLimit, newLimit, removalCount)
                     )
                 )
                 return

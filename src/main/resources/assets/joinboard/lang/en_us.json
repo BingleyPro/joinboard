@@ -53,7 +53,7 @@
   "joinboard.config.option.general": "General",
   "joinboard.config.option.general.description": "General appearance settings.",
 
-  "joinboard.config.option.favourite_stars": "Server List",
+  "joinboard.config.option.favourite_stars": "Favorite/Stars",
 
   "joinboard.config.option.server_history": "Server History",
   "joinboard.config.option.server_history.description": "Settings for the direct connection server history.",
@@ -92,7 +92,10 @@
   "joinboard.config.record_aborted_attempts.description": "Include user cancelled connection attempts in the server history.",
 
   "joinboard.config.max_history_entries": "Maximum History Entries",
-  "joinboard.config.max_history_entries.description": "The maximum number of server history entries to retain. Once this limit is reached, older entries will be deleted. If set to -1, there will be no limit.",
+  "joinboard.config.max_history_entries.description": "The maximum number of server history entries to retain, excluding persistent entries. Once this limit is reached, older entries will be deleted. If set to -1, there will be no limit.",
+
+  "joinboard.config.max_history_entries.confirm": "Reduce history limit?",
+  "joinboard.config.max_history_entries.confirm.description": "Reducing your history limit from %s to %s will remove %s history entries.",
 
   "joinboard.config.max_tooltip_attempt_length": "Maximum Tooltip Entries",
   "joinboard.config.max_tooltip_attempt_length.description": "The maximum number of connection attempts/groups displayed in the history tooltips.",

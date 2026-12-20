@@ -50,14 +50,14 @@ class ServerHistoryListEntry(
                 val multiplier = if (count > 1) " (x$count)" else ""
 
                 val text = when {
-                    (elapsed.inWholeDays > 1) -> "${elapsed.inWholeDays} days ago"
-                    (elapsed.inWholeDays == 1L) -> "1 day ago"
-                    (elapsed.inWholeHours > 1) -> "${elapsed.inWholeHours} hours ago"
-                    (elapsed.inWholeHours == 1L) -> "1 hour ago"
-                    (elapsed.inWholeMinutes > 1) -> "${elapsed.inWholeMinutes} minutes ago"
-                    (elapsed.inWholeMinutes == 1L) -> "1 minute ago"
-                    (elapsed.inWholeSeconds > 10) -> "${elapsed.inWholeSeconds} seconds ago"
-                    else -> "Just now"
+                    (elapsed.inWholeDays > 1) -> Component.translatable("joinboard.history.days_ago", elapsed.inWholeDays)
+                    (elapsed.inWholeDays == 1L) -> Component.translatable("joinboard.history.day_ago", 1)
+                    (elapsed.inWholeHours > 1) -> Component.translatable("joinboard.history.hours_ago", elapsed.inWholeHours)
+                    (elapsed.inWholeHours == 1L) -> Component.translatable("joinboard.history.hour_ago", 1)
+                    (elapsed.inWholeMinutes > 1) -> Component.translatable("joinboard.history.minutes_ago", elapsed.inWholeMinutes)
+                    (elapsed.inWholeMinutes == 1L) -> Component.translatable("joinboard.history.minute_ago", 1)
+                    (elapsed.inWholeSeconds > 10) -> Component.translatable("joinboard.history.seconds_ago", elapsed.inWholeSeconds)
+                    else -> Component.translatable("joinboard.history.just_now")
                 }
 
                 when (result) {
@@ -75,9 +75,11 @@ class ServerHistoryListEntry(
                             .withStyle(ChatFormatting.WHITE)
                     )
                     .append(
-                        Component.literal(" - $text")
+                        Component.literal(" - ")
                             .withStyle(ChatFormatting.WHITE)
                     )
+                    .append(text)
+                        .withStyle(ChatFormatting.WHITE)
             }
             .toMutableList()
 
@@ -90,7 +92,7 @@ class ServerHistoryListEntry(
             )
         } else if (extraCount == 1) {
             lines.add(
-                Component.translatable("joinboard.history.hidden_attempts", extraCount)
+                Component.translatable("joinboard.history.hidden_attempt")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
             )
         }

@@ -78,14 +78,6 @@ object ServerHistoryManager {
             entry.lastAttempt = time
         }
 
-        if (config.maxHistoryEntries != -1) {
-            if (servers.size > config.maxHistoryEntries) {
-                val index = servers.indexOfLast { !it.persistent }
-
-                servers.removeAt(index)
-            }
-        }
-
         save()
     }
 

@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.gui.menu
 
 import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.Minecraft
 import net.minecraft.client.input.MouseButtonEvent
 
 class ContextMenu {
@@ -10,12 +11,14 @@ class ContextMenu {
         private set
     var hoveredItem: ContextMenuItem? = null
         private set
+    var width = MenuStyle.MENU_WIDTH
+        private set
 
     private var x = 0
     private var y = 0
 
     val bounds: MenuBounds
-        get() = MenuBounds(x, y, MenuStyle.MENU_WIDTH, getMenuHeight())
+        get() = MenuBounds(x, y, width, getMenuHeight())
 
     var isOpen = false
         private set
@@ -24,6 +27,8 @@ class ContextMenu {
         this.x = x
         this.y = y
         this.items = items
+
+        width = calculateWidth(items)
 
         isOpen = true
         activeSubmenu = null
@@ -39,7 +44,7 @@ class ContextMenu {
     }
 
     fun updatePosition(screenWidth: Int, screenHeight: Int) {
-        x = x.coerceIn(0, (screenWidth - MenuStyle.MENU_WIDTH).coerceAtLeast(0))
+        x = x.coerceIn(0, (screenWidth - width).coerceAtLeast(0))
         y = y.coerceIn(0, (screenHeight - getMenuHeight()).coerceAtLeast(0))
     }
 
@@ -57,13 +62,13 @@ class ContextMenu {
             if (mainItem.items != null) {
                 val thisMenuHeight = getMenuHeight(mainItem.items)
 
-                val newX = if (screenWidth - (x + MenuStyle.MENU_WIDTH) >= MenuStyle.MENU_WIDTH) {
+                val newX = if (screenWidth - (x + width) >= width) {
                     // Enough room for menu on right
-                    x + MenuStyle.MENU_WIDTH
+                    x + width
 
                 } else {
                     // Place menu on left
-                    x - MenuStyle.MENU_WIDTH
+                    x - width
                 }
 
                 val index = items.indexOf(mainItem)
@@ -71,7 +76,7 @@ class ContextMenu {
 
                 val newY = itemY.coerceIn(0, (screenHeight - thisMenuHeight).coerceAtLeast(0))
 
-                activeSubmenu = Submenu(mainItem, newX, newY)
+                activeSubmenu = Submenu(mainItem, newX, newY, calculateWidth(mainItem.items))
             } else {
                 activeSubmenu = null
             }
@@ -108,7 +113,7 @@ class ContextMenu {
     }
 
     private fun getItemAt(mouseX: Int, mouseY: Int, x: Int = this.x, y: Int = this.y, items: List<ContextMenuItem> = this.items): ContextMenuItem? {
-        val bounds = MenuBounds(x, y, MenuStyle.MENU_WIDTH, getMenuHeight(items))
+        val bounds = MenuBounds(x, y, width, getMenuHeight(items))
         if (!bounds.contains(mouseX, mouseY)) return null
 
         return items.getOrNull(((mouseY - (y + MenuStyle.BORDER_WIDTH)) / MenuStyle.ITEM_HEIGHT))
@@ -121,10 +126,26 @@ class ContextMenu {
 
         val submenu = activeSubmenu ?: return false
 
-        return(submenu.parent.items != null && mouseX in submenu.x..<submenu.x + MenuStyle.MENU_WIDTH && mouseY in submenu.y..<submenu.y + getMenuHeight(submenu.parent.items))
+        return(submenu.parent.items != null && mouseX in submenu.x..<submenu.x + width && mouseY in submenu.y..<submenu.y + getMenuHeight(submenu.parent.items))
     }
 
     private fun getMenuHeight(items: List<ContextMenuItem> = this.items): Int {
         return MenuStyle.ITEM_HEIGHT * items.size + MenuStyle.BORDER_WIDTH * 2
+    }
+
+    private fun calculateWidth(items: List<ContextMenuItem>): Int {
+        val font = Minecraft.getInstance().font
+
+        return (items.maxOfOrNull { item ->
+            val padding = MenuStyle.HORZIONTAL_PADDING * 2
+            val borders = MenuStyle.BORDER_WIDTH * 2
+            val colourSquare = if (item.colourSquare != null) MenuStyle.COLOUR_SQUARE_PADDING else 0
+            val submenuArrow = if (item.items != null) MenuStyle.SUBMENU_ARROW_SIZE else 0
+            val checkmark = if (item.checked) font.width("✓") + MenuStyle.CHECKMARK_PADDING else 0
+
+
+            padding + borders + font.width(item.label) + colourSquare + submenuArrow + checkmark
+        } ?: MenuStyle.MENU_WIDTH)
+            .coerceAtLeast(MenuStyle.MENU_WIDTH)
     }
 }

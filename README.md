@@ -12,6 +12,7 @@ This mod currently has right-click menus for easy access to functions, the abili
 - Customisable settings with [YACL](https://github.com/isXander/YetAnotherConfigLib) and [Mod Menu](https://github.com/TerraformersMC/ModMenu)
 - Right-click context menus and submenus
 - Favourite stars and colour strips for servers
+- Server history list
 
 ## Planned Features
 - Search, sort, and filter options for servers
@@ -22,17 +23,17 @@ This mod currently has right-click menus for easy access to functions, the abili
 - Server notes
 - Undo/redo
 - Import/export servers and metadata
-- Past server history
 - Statistics like playtime, number of joins, uptime, ping history, player count
 - Custom icons and MOTDs
 - Pinned servers (potentially)
 - Show servers that friends are on (potentially)
 
 ## Issues
-- Not everything has a setting yet.
 - Server data is only stored by IP address
 - Highlighting appears broken over a hidden address
 - There is no icon for the mod
+- Add to server list doesn't work yet
+- Joining from server history does not add an attempt to server history
 
 ## Why I made it
 I have always wanted a good mod that improves the multiplayer screen like this. I don't know why exactly, but maybe because that part of the menu has never felt super polished, and there hasn't been other major mods that have improved it.
