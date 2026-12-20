@@ -80,7 +80,9 @@ object ServerHistoryManager {
 
         if (config.maxHistoryEntries != -1) {
             if (servers.size > config.maxHistoryEntries) {
-                servers.removeLast()
+                val index = servers.indexOfLast { !it.persistent }
+
+                servers.removeAt(index)
             }
         }
 
@@ -108,13 +110,17 @@ object ServerHistoryManager {
     fun checkHistoryLimit() {
         val limit = JoinboardConfig.HANDLER.instance().maxHistoryEntries
 
-        if (limit == -1) return
-
-        while (servers.size > limit) {
+        repeat(getRemovalCount(limit)) {
             val index = servers.indexOfLast { !it.persistent }
-            if (index == -1) break
-
             servers.removeAt(index)
         }
+    }
+
+    fun getRemovalCount(limit: Int): Int {
+        if (limit == -1) return 0
+
+        val regularEntries = servers.count { !it.persistent }
+
+        return (regularEntries - limit).coerceAtLeast(0)
     }
 }

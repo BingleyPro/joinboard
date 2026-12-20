@@ -10,6 +10,11 @@
   "joinboard.menu.set_colour": "Set Color",
   "joinboard.menu.remove": "Remove",
   "joinboard.menu.edit": "Edit",
+  "joinboard.menu.join": "Join",
+  "joinboard.menu.add_to_server_list": "Add to Server List",
+  "joinboard.menu.copy_address": "Copy",
+  "joinboard.menu.persistent": "Make Persistent",
+  "joinboard.menu.unpersistent": "Clear Persistence",
 
   "joinboard.history.title": "Server History",
   "joinboard.history.button": "History",

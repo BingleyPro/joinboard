@@ -39,10 +39,11 @@ class ServerHistoryListEntry(
     private fun getTooltipLines(): List<Component> {
         val config = JoinboardConfig.HANDLER.instance()
 
-        val attemptGroups = getAttemptGroups(config.combineJoinAttemptTooltips && (entry.attemptCount > config.maxTooltipAttemptLength || config.alwaysCombineTooltipAttempts))
+        val attemptGroups =
+            getAttemptGroups(config.combineJoinAttemptTooltips && (entry.attemptCount > config.maxTooltipAttemptLength || config.alwaysCombineTooltipAttempts))
 
         val lines = attemptGroups
-            .take(10)
+            .take(config.maxTooltipAttemptLength)
             .map { [timestamp, result, count] ->
                 val elapsed = (System.currentTimeMillis() - timestamp).milliseconds
 
@@ -60,18 +61,27 @@ class ServerHistoryListEntry(
                 }
 
                 when (result) {
-                    ServerJoinResult.SUCCESS -> Component.translatable("joinboard.history.successful").withStyle(ChatFormatting.GREEN)
-                    ServerJoinResult.FAIL -> Component.translatable("joinboard.history.failed").withStyle(ChatFormatting.RED)
-                    ServerJoinResult.ABORTED -> Component.translatable("joinboard.history.cancelled").withStyle(ChatFormatting.YELLOW)
+                    ServerJoinResult.SUCCESS -> Component.translatable("joinboard.history.successful")
+                        .withStyle(ChatFormatting.GREEN)
+
+                    ServerJoinResult.FAIL -> Component.translatable("joinboard.history.failed")
+                        .withStyle(ChatFormatting.RED)
+
+                    ServerJoinResult.ABORTED -> Component.translatable("joinboard.history.cancelled")
+                        .withStyle(ChatFormatting.YELLOW)
                 }
-                    .append(Component.literal(multiplier)
-                        .withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(" - $text")
-                        .withStyle(ChatFormatting.WHITE))
+                    .append(
+                        Component.literal(multiplier)
+                            .withStyle(ChatFormatting.WHITE)
+                    )
+                    .append(
+                        Component.literal(" - $text")
+                            .withStyle(ChatFormatting.WHITE)
+                    )
             }
             .toMutableList()
 
-        val extraCount = attemptGroups.drop(10).sumOf { it.count }
+        val extraCount = attemptGroups.drop(config.maxTooltipAttemptLength).sumOf { it.count }
 
         if (extraCount > 1) {
             lines.add(
@@ -100,7 +110,7 @@ class ServerHistoryListEntry(
         val availableWidth = width - font.width(attemptText) - 16
         val addressText = font.plainSubstrByWidth(entry.address, availableWidth)
 
-        val attemptX = contentX + width - font.width(attemptText) - 4
+        val attemptX = contentX + width - font.width(attemptText) - 6
         val attemptY = contentY + 3
 
         graphics.text(font, addressText, contentX + 4, attemptY, 0xFFFFFFFF.toInt())

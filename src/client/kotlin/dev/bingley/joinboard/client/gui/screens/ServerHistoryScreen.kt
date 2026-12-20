@@ -1,9 +1,21 @@
 package dev.bingley.joinboard.client.gui.screens
 
+import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.gui.components.ServerHistoryList
+import dev.bingley.joinboard.client.gui.components.ServerHistoryListEntry
+import dev.bingley.joinboard.client.gui.menu.ContextMenu
+import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
+import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
+import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.screens.ConnectScreen
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.multiplayer.ServerData
+import net.minecraft.client.multiplayer.resolver.ServerAddress
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 
@@ -11,6 +23,7 @@ class ServerHistoryScreen(
     private val parent: Screen
 ) : Screen(Component.translatable("joinboard.history.title")) {
     private lateinit var historyList: ServerHistoryList
+    private val menu = ContextMenu()
 
     override fun init() {
         historyList = ServerHistoryList(minecraft, width, height - 72, 32)
@@ -40,5 +53,97 @@ class ServerHistoryScreen(
 
             graphics.centeredText(font, Component.translatable("joinboard.history.empty.description"), width / 2, height / 2 + 4, 0xFFAAAAAA.toInt())
         }
+
+        // Context menu
+        if (!menu.isOpen) return
+
+        menu.updatePosition(this.width, this.height)
+        menu.updateHover(mouseX, mouseY, this.width, this.height)
+
+        ContextMenuRenderer.render(menu, graphics, minecraft.font)
+    }
+
+    fun joinServer(entry: ServerHistoryEntry) {
+        ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(entry.address), ServerData("", entry.address, ServerData.Type.OTHER), false, null)
+    }
+
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        if (menu.handleClick(event)) return true
+
+        val clickedEntry = historyList.getChildAt(event.x, event.y).orElse(null)
+
+        if (clickedEntry is ServerHistoryListEntry) {
+            when (event.button()) {
+                InputConstants.MOUSE_BUTTON_LEFT ->
+                {
+                    if (doubleClick) {
+                        joinServer(clickedEntry.entry)
+                        return true
+                    }
+                }
+
+                InputConstants.MOUSE_BUTTON_RIGHT ->
+                {
+                    historyList.selected = clickedEntry
+
+                    // Open context menu
+                    menu.open(event.x.toInt(), event.y.toInt(), createMenuItems(clickedEntry.entry))
+
+                    return true
+                }
+            }
+        }
+
+        return super.mouseClicked(event, doubleClick)
+    }
+
+    override fun mouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
+        if (menu.isOpen) {
+            menu.close()
+            return true
+        }
+
+        return super.mouseScrolled(x, y, scrollX, scrollY)
+    }
+
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (event.isEscape && menu.isOpen) {
+            menu.close()
+            return true
+        }
+
+        return super.keyPressed(event)
+    }
+
+    override fun removed() {
+        menu.close()
+        super.removed()
+    }
+
+    private fun createMenuItems(entry: ServerHistoryEntry): List<ContextMenuItem> {
+        val persistenceLabel = Component.translatable(
+            if (entry.persistent) "joinboard.menu.unpersistent" else "joinboard.menu.persistent"
+        )
+
+        return listOf(
+            ContextMenuItem(Component.translatable("joinboard.menu.join")) {
+                joinServer(entry)
+            },
+            ContextMenuItem(Component.translatable("joinboard.menu.add_to_server_list")) {
+                TODO() // add to server list
+            },
+            ContextMenuItem(Component.translatable("joinboard.menu.copy_address")) {
+                minecraft.keyboardHandler.clipboard = entry.address
+            },
+            ContextMenuItem(persistenceLabel) {
+                entry.persistent = !entry.persistent
+                ServerHistoryManager.save()
+            },
+            ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                ServerHistoryManager.remove(entry)
+                ServerHistoryManager.save()
+                historyList.refresh()
+            }
+        )
     }
 }

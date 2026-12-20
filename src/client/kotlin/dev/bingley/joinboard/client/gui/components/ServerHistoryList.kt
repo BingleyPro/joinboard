@@ -8,6 +8,12 @@ class ServerHistoryList(
     minecraft: Minecraft, width: Int, height: Int, y: Int
 ) : ObjectSelectionList<ServerHistoryListEntry>(minecraft, width, height, y, 18) {
     init {
+        refresh()
+    }
+
+    fun refresh() {
+        clearEntries()
+
         ServerHistoryManager.getEntries().forEach { entry ->
             addEntry(ServerHistoryListEntry(entry))
         }

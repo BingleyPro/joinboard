@@ -16,10 +16,9 @@ class JoinboardConfigScreen(config: YetAnotherConfigLib, parent: Screen) : YACLS
         if (option.changed()) {
             val oldLimit = JoinboardConfig.HANDLER.instance().maxHistoryEntries
             val newLimit = option.pendingValue()
-            val serverEntries = ServerHistoryManager.getEntries().count()
-            val removalCount = serverEntries - newLimit
+            val removalCount = ServerHistoryManager.getRemovalCount(newLimit)
 
-            if (serverEntries > newLimit && newLimit != -1) {
+            if (removalCount > 0) {
                 minecraft.gui.setScreen(
                     ConfirmScreen( { confirmed ->
                         minecraft.gui.setScreen(this)
@@ -34,8 +33,7 @@ class JoinboardConfigScreen(config: YetAnotherConfigLib, parent: Screen) : YACLS
                 )
                 return
             }
-
-            super.finishOrSave()
         }
+        super.finishOrSave()
     }
 }
