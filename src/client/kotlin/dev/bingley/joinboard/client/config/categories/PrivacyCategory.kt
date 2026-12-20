@@ -2,7 +2,6 @@ package dev.bingley.joinboard.client.config.categories
 
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
-import dev.bingley.joinboard.client.config.JoinboardConfig.MaskStyle
 import dev.isxander.yacl3.api.ConfigCategory
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.api.OptionGroup

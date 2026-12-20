@@ -4,6 +4,8 @@ import dev.bingley.joinboard.client.config.categories.PrivacyCategory
 import dev.bingley.joinboard.client.config.categories.AppearanceCategory
 import dev.bingley.joinboard.client.config.categories.GeneralCategory
 import dev.bingley.joinboard.client.data.Colour
+import dev.bingley.joinboard.client.gui.screens.JoinboardConfigScreen
+import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import dev.isxander.yacl3.api.YetAnotherConfigLib
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler
 import dev.isxander.yacl3.config.v2.api.SerialEntry
@@ -77,14 +79,18 @@ class JoinboardConfig {
             .build()
 
         fun createScreen(parent: Screen): Screen {
-            return YetAnotherConfigLib.createBuilder()
+            val config = YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("joinboard.config.title"))
                 .category(GeneralCategory.create())
                 .category(PrivacyCategory.create())
                 .category(AppearanceCategory.create())
-                .save { HANDLER.save() }
+                .save {
+                    HANDLER.save()
+                    ServerHistoryManager.save()
+                }
                 .build()
-                .generateScreen(parent)
+
+            return JoinboardConfigScreen(config, parent)
         }
     }
 }

@@ -3,6 +3,7 @@ package dev.bingley.joinboard.client.manager
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
+import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.data.ServerJoinResult
 import net.fabricmc.loader.api.FabricLoader
@@ -12,8 +13,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 object ServerHistoryManager {
-    private const val MAX_ENTRIES = 50
-
     private var servers = mutableListOf<ServerHistoryEntry>()
     private val listType = object : TypeToken<MutableList<ServerHistoryEntry>>() {}.type
     private val gson = GsonBuilder()
@@ -37,8 +36,9 @@ object ServerHistoryManager {
     }
 
     fun save() {
-        // Save history to disk
+        checkHistoryLimit()
 
+        // Save history to disk
         Files.createDirectories(filePath.parent)
         val dataToSave = gson.toJson(servers)
         val tempPath = filePath.resolveSibling("${filePath.fileName}.tmp")
@@ -59,6 +59,12 @@ object ServerHistoryManager {
     }
 
     fun recordAttempt(address: String, result: ServerJoinResult) {
+        val config = JoinboardConfig.HANDLER.instance()
+
+        if  (!config.recordHistory || config.maxHistoryEntries == 0) return
+
+        if ((!config.recordFailedAttempts && result == ServerJoinResult.FAIL) || (!config.recordAbortedAttempts && result == ServerJoinResult.ABORTED)) return
+
         val time = System.currentTimeMillis()
 
         if (servers.firstOrNull()?.address != address) {
@@ -72,8 +78,10 @@ object ServerHistoryManager {
             entry.lastAttempt = time
         }
 
-        if (servers.size > MAX_ENTRIES) {
-            servers.removeLast()
+        if (config.maxHistoryEntries != -1) {
+            if (servers.size > config.maxHistoryEntries) {
+                servers.removeLast()
+            }
         }
 
         save()
@@ -95,5 +103,18 @@ object ServerHistoryManager {
         // Remove all records
         servers.clear()
         save()
+    }
+
+    fun checkHistoryLimit() {
+        val limit = JoinboardConfig.HANDLER.instance().maxHistoryEntries
+
+        if (limit == -1) return
+
+        while (servers.size > limit) {
+            val index = servers.indexOfLast { !it.persistent }
+            if (index == -1) break
+
+            servers.removeAt(index)
+        }
     }
 }

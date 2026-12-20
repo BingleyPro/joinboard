@@ -39,7 +39,7 @@ class ServerHistoryListEntry(
     private fun getTooltipLines(): List<Component> {
         val config = JoinboardConfig.HANDLER.instance()
 
-        val attemptGroups = getAttemptGroups(config.combineJoinAttemptTooltips && entry.attemptCount > 10)
+        val attemptGroups = getAttemptGroups(config.combineJoinAttemptTooltips && (entry.attemptCount > config.maxTooltipAttemptLength || config.alwaysCombineTooltipAttempts))
 
         val lines = attemptGroups
             .take(10)
@@ -101,9 +101,9 @@ class ServerHistoryListEntry(
         val addressText = font.plainSubstrByWidth(entry.address, availableWidth)
 
         val attemptX = contentX + width - font.width(attemptText) - 4
-        val attemptY = contentY + 2
+        val attemptY = contentY + 3
 
-        graphics.text(font, addressText, contentX + 4, contentY + 4, 0xFFFFFFFF.toInt())
+        graphics.text(font, addressText, contentX + 4, attemptY, 0xFFFFFFFF.toInt())
 
         graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
 
@@ -118,6 +118,6 @@ class ServerHistoryListEntry(
     }
 
     override fun getNarration(): Component {
-        return Component.translatable("Server history entry")
+        return Component.translatable("joinboard.history.narration")
     }
 }

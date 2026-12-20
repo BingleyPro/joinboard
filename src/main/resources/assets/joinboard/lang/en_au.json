@@ -29,7 +29,10 @@
   "joinboard.history.hours_ago": "%s hours ago",
   "joinboard.history.day_ago": "%s day ago",
   "joinboard.history.days_ago": "%s days ago",
+  "joinboard.history.hidden_attempt": "+1 more attempt",
   "joinboard.history.hidden_attempts": "+%s more attempts",
+
+  "joinboard.history.narration": "Server history entry",
 
   "joinboard.history.empty": "No server history yet",
   "joinboard.history.empty.description": "Servers you connect to using Direct Connection will appear here.",
@@ -37,6 +40,7 @@
   "joinboard.config.title": "Joinboard Settings",
   "joinboard.config.category.privacy": "Privacy",
   "joinboard.config.category.appearance": "Appearance",
+  "joinboard.config.category.general": "General",
 
   "joinboard.config.option.ip_hiding": "IP Hiding",
   "joinboard.config.option.ip_hiding.description": "Settings for the IP hiding feature.",
@@ -45,6 +49,9 @@
   "joinboard.config.option.general.description": "General appearance settings.",
 
   "joinboard.config.option.favourite_stars": "Favourite/Stars",
+
+  "joinboard.config.option.server_history": "Server History",
+  "joinboard.config.option.server_history.description": "Settings for the direct connection server history.",
 
   "joinboard.config.hide_addresses": "Hide Server Addresses",
   "joinboard.config.hide_addresses.description": "Whether server addresses should be hidden by default when viewing them.",
@@ -68,5 +75,23 @@
   "joinboard.config.colour_strip_width.description": "The width of the colour strip next to servers, in pixels.",
 
   "joinboard.config.accent_colour": "Accent Colour",
-  "joinboard.config.accent_colour.description": "The accent colour used in various places."
+  "joinboard.config.accent_colour.description": "The accent colour used in various places.",
+
+  "joinboard.config.record_history": "Record Server History",
+  "joinboard.config.record_history.description": "The feature where Direct Connection server attempts are recorded.",
+
+  "joinboard.config.record_failed_attempts": "Record Failed Attempts",
+  "joinboard.config.record_failed_attempts.description": "Include unsuccessful connection attempts in the server history.",
+
+  "joinboard.config.record_aborted_attempts": "Record Aborted Attempts",
+  "joinboard.config.record_aborted_attempts.description": "Include user cancelled connection attempts in the server history.",
+
+  "joinboard.config.max_history_entries": "Maximum History Entries",
+  "joinboard.config.max_history_entries.description": "The maximum number of server history entries to retain. Once this limit is reached, older entries will be deleted. If set to -1, there will be no limit.",
+
+  "joinboard.config.max_tooltip_attempt_length": "Maximum Tooltip Entries",
+  "joinboard.config.max_tooltip_attempt_length.description": "The maximum number of connection attempts/groups displayed in the history tooltips.",
+
+  "joinboard.config.always_combine_tooltip_attempts": "Always Combine Attempts",
+  "joinboard.config.always_combine_tooltip_attempts.description": "Always group consecutive attempts with the same result within 60 seconds, even when all attempts fit in the tooltip."
 }

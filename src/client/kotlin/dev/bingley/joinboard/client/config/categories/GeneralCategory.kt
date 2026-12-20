@@ -2,15 +2,16 @@ package dev.bingley.joinboard.client.config.categories
 
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
-import dev.bingley.joinboard.client.config.JoinboardConfig.MaskStyle
 import dev.isxander.yacl3.api.ConfigCategory
+import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionDescription
 import dev.isxander.yacl3.api.OptionGroup
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
 
 object GeneralCategory {
+    lateinit var maxHistoryEntriesOption: Option<Int>
+        private set
+
     fun create(): ConfigCategory {
         val recordHistoryOption = ConfigOptions.booleanOption(
             "record_history", JoinboardConfig::recordHistory
@@ -24,7 +25,7 @@ object GeneralCategory {
             "record_aborted_attempts", JoinboardConfig::recordAbortedAttempts
         )
 
-        val maxHistoryEntriesOption = ConfigOptions.integerSliderOption(
+        maxHistoryEntriesOption = ConfigOptions.integerSliderOption(
             "max_history_entries",
             JoinboardConfig::maxHistoryEntries,
             -1, 500
