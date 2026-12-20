@@ -4,8 +4,10 @@ Joinboard is a Minecraft Java mod for 26.3 that aims to improve the multiplayer 
 
 ![An image showcasing an overview of the mod.](images/hero.png)
 
+![An image showcasing the Server History screen.](images/hero2.png)
+
 ## About
-This mod currently has right-click menus for easy access to functions, the ability to add favourite servers and to colour servers, and the ability to add server addresses with a toggle.
+This mod currently has right-click menus for easy access to functions, the ability to add favourite servers and to colour servers, and the ability to add server addresses with a toggle. Additionally, there is a server history for servers that you have joined via Direct Connection.
 
 ## Features
 - Togglable hidden server IPs
