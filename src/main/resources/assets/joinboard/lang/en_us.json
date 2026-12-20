@@ -44,7 +44,7 @@
   "joinboard.config.option.general": "General",
   "joinboard.config.option.general.description": "General appearance settings.",
 
-  "joinboard.config.option.favourite_stars": "Favorite/Stars",
+  "joinboard.config.option.favourite_stars": "Server List",
 
   "joinboard.config.hide_addresses": "Hide Server Addresses",
   "joinboard.config.hide_addresses.description": "Whether server addresses should be hidden by default when viewing them.",
