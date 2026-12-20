@@ -21,6 +21,7 @@
   "joinboard.history.attempt": "%s attempt",
   "joinboard.history.attempts": "%s attempts",
   "joinboard.history.tooltip": "Server history",
+  "joinboard.history.clear": "Clear History",
 
   "joinboard.history.successful": "Successful",
   "joinboard.history.failed": "Failed",

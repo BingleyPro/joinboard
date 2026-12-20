@@ -11,7 +11,8 @@ import net.minecraft.network.chat.Component
 import kotlin.time.Duration.Companion.milliseconds
 
 class ServerHistoryListEntry(
-    val entry: ServerHistoryEntry
+    val entry: ServerHistoryEntry,
+    private val shouldShowTooltip: () -> Boolean
 ) : ObjectSelectionList.Entry<ServerHistoryListEntry>() {
 
     private data class AttemptGroup(
@@ -119,12 +120,17 @@ class ServerHistoryListEntry(
         graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
 
         // Tooltip
-        if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight){
+        if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()){
             val lines = getTooltipLines()
 
             graphics.setComponentTooltipForNextFrame(
                 font, lines, mouseX, mouseY
             )
+        }
+
+        if (entry.persistent) {
+            // Render star
+            graphics.text(font, "★", contentX - 18, contentY + 12, 0xFF55FFFF.toInt())
         }
     }
 

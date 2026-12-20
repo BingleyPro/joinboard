@@ -29,15 +29,33 @@ class ServerHistoryScreen(
     private val menu = ContextMenu()
 
     override fun init() {
-        historyList = ServerHistoryList(minecraft, width, height - 72, 32)
+        historyList = ServerHistoryList(minecraft, width, height - 72, 32) {
+            !menu.isOpen
+        }
 
         addRenderableWidget(historyList)
+
+        addRenderableWidget(
+            Button.builder(Component.translatable("selectServer.select")) {
+                historyList.selected?.let { joinServer(it.entry) }
+            }
+                .bounds(width / 2 - 154, height - 28, 100, 20)
+                .build()
+        )
+
+        addRenderableWidget(
+            Button.builder(Component.translatable("joinboard.history.clear")) {
+                ServerHistoryManager.clear()
+            }
+                .bounds(width / 2 - 50, height - 28, 100, 20)
+                .build()
+        )
 
         addRenderableWidget(
             Button.builder(CommonComponents.GUI_BACK) {
                 onClose()
             }
-                .bounds(width / 2 - 100, height - 28, 200, 20)
+                .bounds(width / 2 + 54, height - 28, 100, 20)
                 .build()
         )
     }

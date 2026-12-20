@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.ObjectSelectionList
 
 class ServerHistoryList(
-    minecraft: Minecraft, width: Int, height: Int, y: Int
+    minecraft: Minecraft, width: Int, height: Int, y: Int, private val shouldShowTooltip: () -> Boolean
 ) : ObjectSelectionList<ServerHistoryListEntry>(minecraft, width, height, y, 18) {
     init {
         refresh()
@@ -15,7 +15,7 @@ class ServerHistoryList(
         clearEntries()
 
         ServerHistoryManager.getEntries().forEach { entry ->
-            addEntry(ServerHistoryListEntry(entry))
+            addEntry(ServerHistoryListEntry(entry, shouldShowTooltip))
         }
     }
 }

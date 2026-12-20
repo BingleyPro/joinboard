@@ -71,7 +71,7 @@ class ContextMenu {
 
                 } else {
                     // Place menu on left
-                    bounds.x - submenuWidth
+                    (bounds.x - submenuWidth).coerceAtLeast(0)
                 }
 
                 val index = items.indexOf(mainItem)

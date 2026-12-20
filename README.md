@@ -32,8 +32,6 @@ This mod currently has right-click menus for easy access to functions, the abili
 - Server data is only stored by IP address
 - Highlighting appears broken over a hidden address
 - There is no icon for the mod
-- Add to server list doesn't work yet
-- Joining from server history does not add an attempt to server history
 
 ## Why I made it
 I have always wanted a good mod that improves the multiplayer screen like this. I don't know why exactly, but maybe because that part of the menu has never felt super polished, and there hasn't been other major mods that have improved it.
