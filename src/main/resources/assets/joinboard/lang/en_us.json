@@ -23,6 +23,8 @@
   "joinboard.history.tooltip": "Server history",
   "joinboard.history.clear": "Clear History",
 
+  "joinboard.history.clear.description": "Are you sure you would like to clear all non-persistent entries?",
+
   "joinboard.history.successful": "Successful",
   "joinboard.history.failed": "Failed",
   "joinboard.history.cancelled": "Cancelled",

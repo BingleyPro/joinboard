@@ -11,6 +11,7 @@ import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
 import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.ConnectScreen
 import net.minecraft.client.gui.screens.ManageServerScreen
 import net.minecraft.client.gui.screens.Screen
@@ -26,6 +27,9 @@ class ServerHistoryScreen(
     private val parent: Screen
 ) : Screen(Component.translatable("joinboard.history.title")) {
     private lateinit var historyList: ServerHistoryList
+    private lateinit var joinButton: Button
+    private lateinit var clearButton: Button
+
     private val menu = ContextMenu()
 
     override fun init() {
@@ -35,7 +39,7 @@ class ServerHistoryScreen(
 
         addRenderableWidget(historyList)
 
-        addRenderableWidget(
+        joinButton = addRenderableWidget(
             Button.builder(Component.translatable("selectServer.select")) {
                 historyList.selected?.let { joinServer(it.entry) }
             }
@@ -43,9 +47,9 @@ class ServerHistoryScreen(
                 .build()
         )
 
-        addRenderableWidget(
+        clearButton = addRenderableWidget(
             Button.builder(Component.translatable("joinboard.history.clear")) {
-                ServerHistoryManager.clear()
+                clearConfirmation()
             }
                 .bounds(width / 2 - 50, height - 28, 100, 20)
                 .build()
@@ -117,6 +121,8 @@ class ServerHistoryScreen(
             }
         }
 
+        updateButtons()
+
         return super.mouseClicked(event, doubleClick)
     }
 
@@ -148,13 +154,22 @@ class ServerHistoryScreen(
             if (entry.persistent) "joinboard.menu.unpersistent" else "joinboard.menu.persistent"
         )
 
+        val servers = ServerList(minecraft)
+        servers.load()
+
+        val addToServerListOption = ContextMenuItem(Component.translatable("joinboard.menu.add_to_server_list")) {
+            addServer(entry)
+        }
+
+        if (servers.get(entry.address) != null) {
+            addToServerListOption.enabled = false
+        }
+
         return listOf(
             ContextMenuItem(Component.translatable("joinboard.menu.join")) {
                 joinServer(entry)
             },
-            ContextMenuItem(Component.translatable("joinboard.menu.add_to_server_list")) {
-                addServer(entry)
-            },
+            addToServerListOption,
             ContextMenuItem(Component.translatable("joinboard.menu.copy_address")) {
                 minecraft.keyboardHandler.clipboard = entry.address
             },
@@ -193,5 +208,30 @@ class ServerHistoryScreen(
         }, data)
 
         minecraft.gui.setScreen(screen)
+
+        updateButtons()
+    }
+
+    private fun clearConfirmation() {
+        minecraft.gui.setScreen(
+            ConfirmScreen( { confirmed ->
+                minecraft.gui.setScreen(this)
+
+                if (confirmed) {
+                    ServerHistoryManager.clear()
+                    historyList.refresh()
+                }
+            },
+                Component.translatable("joinboard.history.clear"),
+                Component.translatable("joinboard.config.history.clear.description")
+            )
+        )
+
+        updateButtons()
+    }
+
+    private fun updateButtons() {
+        joinButton.active = historyList.selected != null
+        clearButton.active = ServerHistoryManager.getEntries().any { !it.persistent }
     }
 }

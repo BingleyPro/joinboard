@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component
 
 data class ContextMenuItem (
     val label: Component,
-    val enabled: Boolean = true,
+    var enabled: Boolean = true,
     val checked: Boolean = false,
     val items: List<ContextMenuItem>? = null,
     val colourSquare: Colour? = null,

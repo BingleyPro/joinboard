@@ -130,7 +130,7 @@ class ServerHistoryListEntry(
 
         if (entry.persistent) {
             // Render star
-            graphics.text(font, "★", contentX - 18, contentY + 12, 0xFF55FFFF.toInt())
+            graphics.text(font, "★", contentX - 9, contentY + 12, 0xFF55FFFF.toInt())
         }
     }
 

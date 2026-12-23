@@ -22,11 +22,15 @@ object ServerMetadataManager {
     fun load() {
         // Load metadata from disk
         if (Files.exists(filePath)) {
-            val data = Files.readString(filePath)
             try {
-                metadata = gson.fromJson(data, mapType)
+                val data = Files.readString(filePath)
+                val loaded: MutableMap<String, ServerMetadata>? = gson.fromJson(data, mapType)
+                metadata = loaded ?: mutableMapOf()
             } catch (e: JsonSyntaxException) {
-                LOGGER.warn("Failed to load metadata from JSON.", e)
+                LOGGER.warn("Failed to load history from JSON.", e)
+                return
+            } catch (e: IOException) {
+                LOGGER.warn("Failed to read server history.", e)
                 return
             }
         }

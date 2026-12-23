@@ -23,13 +23,16 @@ object ServerHistoryManager {
 
     fun load() {
         // Load history from disk
-
         if (Files.exists(filePath)) {
-            val data = Files.readString(filePath)
             try {
-                servers = gson.fromJson(data, listType)
+                val data = Files.readString(filePath)
+                val loaded: MutableList<ServerHistoryEntry>? = gson.fromJson(data, listType)
+                servers = loaded ?: mutableListOf()
             } catch (e: JsonSyntaxException) {
                 LOGGER.warn("Failed to load history from JSON.", e)
+                return
+            } catch (e: IOException) {
+                LOGGER.warn("Failed to read server history.", e)
                 return
             }
         }
@@ -94,8 +97,8 @@ object ServerHistoryManager {
     }
 
     fun clear() {
-        // Remove all records
-        servers.clear()
+        // Remove all non-persistent records
+        servers.removeAll { !it.persistent }
         save()
     }
 
