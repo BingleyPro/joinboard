@@ -3,7 +3,7 @@
 	"id": "joinboard",
 	"version": "${version}",
 	"name": "Joinboard",
-	"description": "A mod that improves the multiplayer screens with extra functionality!",
+	"description": "A client-side Fabric mod that enhances Minecraft's multiplayer experience with server history, address privacy, favourites, colour coding and context menus.",
 	"authors": [
 		"Bingley"
 	],
@@ -12,7 +12,7 @@
 		"sources": "https://github.com/BingleyPro/joinboard",
 		"issues": "https://github.com/BingleyPro/joinboard/issues"
 	},
-	"license": "All-Rights-Reserved",
+	"license": "MPL-2.0",
 	"icon": "assets/joinboard/icon.png",
 	"environment": "client",
 	"entrypoints": {
