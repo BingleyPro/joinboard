@@ -15,7 +15,7 @@ Joinboard is a client-side mod that enhances Minecraft's multiplayer experience 
 
 ## Features
 **Address privacy**
-- Hide server addresses in Direction Connection and Add/Edit Server screens
+- Hide server addresses in Direct Connection and Add/Edit Server screens
 - Reveal hidden addresses temporarily using an eye button
 
 **Server organisation**
@@ -36,6 +36,7 @@ If you are using the Modrinth launcher, follow the below instructions. For other
 Please note that Joinboard is a client-side only mod, and does not need to be installed on the server. It also doesn't modify anything in-game.
 
 ### Modrinth launcher
+**Note: The mod has not been approved by Modrinth at the time of writing, so  this guide will not work until then. Follow the manual installation below instead.**
 1. Search for 'Joinboard' in the mods list.
 2. Install the mod into your chosen instance.
 3. Ensure that the dependencies listed below have also been installed.
@@ -50,17 +51,71 @@ Please note that Joinboard is a client-side only mod, and does not need to be in
 |-----|-----|
 |Minecraft: Java Edition |26.3|
 |Fabric Loader|0.20.1+ |
-|Fabric API|Required|
-|Fabric Langauge Kotlin|Required|
-|YetAnotherConfigLib|Required|
-|Mod Menu|Optional (required for configuration)|
+|[Fabric API](https://modrinth.com/mod/fabric-api)|Required|
+|[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)|Required|
+|[YetAnotherConfigLib](https://modrinth.com/mod/yacl)|Required|
+|[Mod Menu](https://modrinth.com/mod/modmenu)|Optional (required for configuration)|
 
 ## Configuration
+<details>
+<summary>General</summary>
+**Server History**
+
+|Setting|Description|Options|Default|
+|---|---|---|---|
+|Record Server History|The feature where Direct Connection server attempts are recorded.|false/true|true|
+|Record Failed Attempts|Include unsuccessful connection attempts in the server history.|false/true|true|
+|Record Aborted Attempts|Include user cancelled connection attempts in the server history.|false/true|true|
+|Maximum History Entries|The maximum number of server history entries to retain, excluding persistent entries. Once this limit is reached, older entries will be deleted. If set to -1, there will be no limit.|-1, 0 to 500|50|
+|Maximum Tooltip Entries|The maximum number of connection attempts/groups displayed in the history tooltips.|1 to 25|10|
+|Always Combine Attempts|Always group consecutive attempts with the same result within 60 seconds, even when all attempts fit in the tooltip.|false/true|false|
+
+</details>
+
+<details>
+<summary>Privacy</summary>
+**IP Hiding**
+
+|Setting|Description|Options|Default|
+|---|---|---|---|
+|Hide Server Addresses|Whether server addresses should be hidden by default when viewing them.|false/true|true|
+|Hide Direct Connection Server Addresses|Whether server addresses on the direct connection should be hidden by default when viewing them.|false/true|true|
+|Allowing Hidden Editing|Whether server addresses can be edited when hidden.|false/true|false|
+|Masking Character Style|The style of masking to use for hidden server addresses.|Asterisks, Bullets, Equals, Blank, Obfuscated|Asterisks|
+
+</details>
+
+<details>
+<summary>Appearance</summary>
+**General**
+
+|Setting|Description|Options|Default|
+|---|---|---|---|
+|Accent Colour|The accent colour used in various places.|Red, Blue, Yellow, Green, Turquoise|Turquoise|
+
+**Favourite/Stars**
+
+|Setting|Description|Options|Default|
+|---|---|---|---|
+|Show Favourite Stars|Shows stars next to favourite servers.|false/true|true|
+|Show Colour Strips|Shows colour strips next to servers.|false/true|true|
+|Colour Strip Width|The width of the colour strip next to servers, in pixels.|1 to 8|3|
+
+</details>
 
 ## Privacy and data storage
-The mod stores uses multiple files to store mod preferences; entries in the server list with favourite status and colours; entries in the history list with addresses, timestamps and results; and previous versions of saved data in same cases.
+The mod uses multiple files to store mod preferences; entries in the server list with favourite status and colours; entries in the history list with addresses, timestamps and results; and previous versions of saved data in some cases.
 
-TODO: Add links with contents.
+Below are the files that the mod creates. The `config` folder is in the same directory as the `saves` folder.
+
+|File|Contents|
+|---|---|
+|`config/joinboard.json`|Configuration|
+|`config/joinboard/servers.json`|Server addresses, favourites and colours|
+|`config/joinboard/history.json`|Connection addresses, timestamps and results|
+|`*.bak`|Previous versions of saved data|
+
+Masking is visual only, so the storage of those server addresses are not affected. All files are unencrypted. and stored locally. Features like history recording can be disabled in the configuration.
 
 ## Roadmap
 ### Planned Features
@@ -76,13 +131,13 @@ TODO: Add links with contents.
 - Custom icons and MOTDs
 - Pinned servers (potentially)
 - Show servers that friends are on (potentially)
-- 
+
 ## Issues
 - Server data is only stored by IP address
 - Highlighting appears broken over a hidden address
 
 ## Contributing
-This is currently a personal project that I am working, so I won't be accepting pull requests or other contributions at this stage. You can help by reporting issues if you find any.
+This is currently a personal project that I am working on, so I won't be accepting pull requests or other contributions at this stage. You can help by reporting issues if you find any.
 
 That said, feel free if you want to fork this project and change or add some things!
 
@@ -90,6 +145,6 @@ That said, feel free if you want to fork this project and change or add some thi
 I have always wanted a good mod that improves the multiplayer screen with some polished extra features. I wanted to make finding and organising servers easier while keeping a vanilla approach.
 
 ## Licence and credits
-Joinboard is licenced under the [Mozilla Public License 2.0](LICENSE).
+Joinboard is licensed under the [Mozilla Public License 2.0](LICENSE).
 
 Created by Bingley!
