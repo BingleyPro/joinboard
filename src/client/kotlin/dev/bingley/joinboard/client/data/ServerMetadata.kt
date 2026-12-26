@@ -1,9 +1,9 @@
 package dev.bingley.joinboard.client.data
 
-import dev.bingley.joinboard.client.config.JoinboardConfig
+import java.util.UUID
 
 data class ServerMetadata(
-    val address: String,
+    val id: UUID,
     var pinned: Boolean = false,
     var favourite: Boolean = false,
     var colour: Colour? = null,

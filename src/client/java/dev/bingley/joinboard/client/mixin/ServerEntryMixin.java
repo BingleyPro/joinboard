@@ -2,6 +2,7 @@ package dev.bingley.joinboard.client.mixin;
 
 import dev.bingley.joinboard.client.config.JoinboardConfig;
 import dev.bingley.joinboard.client.data.ServerMetadata;
+import dev.bingley.joinboard.client.extension.ServerDataExtension;
 import dev.bingley.joinboard.client.manager.ServerMetadataManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,8 +26,10 @@ public class ServerEntryMixin {
 
         ServerSelectionList.OnlineServerEntry serverEntry = (ServerSelectionList.OnlineServerEntry) (Object) this;
 
-        String address = serverEntry.getServerData().ip;
-        ServerMetadata metadata = ServerMetadataManager.INSTANCE.getMetadata(address);
+        var extension = (ServerDataExtension) serverEntry.getServerData();
+
+        ServerMetadata metadata = ServerMetadataManager.INSTANCE.getMetadata(extension.joinboard$getId());
+
         if (metadata == null) return;
 
         if (metadata.getFavourite() && config.getShowFavouriteStars()) {

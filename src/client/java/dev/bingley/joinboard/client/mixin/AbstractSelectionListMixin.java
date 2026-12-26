@@ -2,6 +2,7 @@ package dev.bingley.joinboard.client.mixin;
 
 import dev.bingley.joinboard.client.config.JoinboardConfig;
 import dev.bingley.joinboard.client.data.ServerMetadata;
+import dev.bingley.joinboard.client.extension.ServerDataExtension;
 import dev.bingley.joinboard.client.manager.ServerMetadataManager;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
@@ -30,8 +31,9 @@ public class AbstractSelectionListMixin {
 
         var config = JoinboardConfig.Companion.getHANDLER().instance();
 
-        String address = ((ServerSelectionList.OnlineServerEntry) selected).getServerData().ip;
-        ServerMetadata metadata = ServerMetadataManager.INSTANCE.getMetadata(address);
+        var extension = (ServerDataExtension) ((ServerSelectionList.OnlineServerEntry) selected).getServerData();
+
+        ServerMetadata metadata = ServerMetadataManager.INSTANCE.getMetadata(extension.joinboard$getId());
 
         if (!config.getShowColourStrips() || metadata == null || metadata.getColour() == null) {
             return original;

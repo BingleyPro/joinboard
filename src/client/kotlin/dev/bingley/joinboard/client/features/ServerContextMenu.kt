@@ -2,6 +2,7 @@ package dev.bingley.joinboard.client.features
 
 import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.data.Colour
+import dev.bingley.joinboard.client.extension.ServerDataExtension
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
 import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
 import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 import net.minecraft.network.chat.Component
+import java.util.UUID
 
 object ServerContextMenu {
     private val menu = ContextMenu()
@@ -46,7 +48,9 @@ object ServerContextMenu {
 
                 if (clickedEntry !is ServerSelectionList.OnlineServerEntry) return@click true
 
-                menu.open(event.x.toInt(), event.y.toInt(), createMenuItems(clickedEntry.serverData.ip, screen))
+                val extension = clickedEntry.serverData as ServerDataExtension
+
+                menu.open(event.x.toInt(), event.y.toInt(), createMenuItems(extension.`joinboard$getId`(), screen))
 
                 serverList.selected = clickedEntry
                 return@click false
@@ -77,8 +81,8 @@ object ServerContextMenu {
         return menu.isMouseOver(mouseX, mouseY)
     }
 
-    private fun createMenuItems(address: String, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
-        val server = ServerMetadataManager.getOrCreateMetadata(address)
+    private fun createMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
+        val server = ServerMetadataManager.getOrCreateMetadata(id)
 
         val favouriteLabel = Component.translatable(if (server.favourite) "joinboard.menu.unfavourite" else "joinboard.menu.favourite")
 

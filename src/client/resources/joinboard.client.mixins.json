@@ -17,6 +17,7 @@
     "JoinMultiplayerScreenMixin",
     "ScreenMixin",
     "ServerDataMixin",
-    "ServerEntryMixin"
+    "ServerEntryMixin",
+    "ServerListMixin"
   ]
 }
