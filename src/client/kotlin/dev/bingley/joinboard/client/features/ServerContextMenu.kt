@@ -23,6 +23,9 @@ object ServerContextMenu {
         ScreenEvents.AFTER_INIT.register { minecraft, screen, _, _ ->
             if (screen !is JoinMultiplayerScreen) return@register
 
+            // Migrate old server metadata if needed
+            ServerMetadataManager.migrateLegacyMetadata(screen.servers)
+
             menu.close()
 
             ScreenEvents.remove(screen).register {
