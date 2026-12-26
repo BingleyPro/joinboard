@@ -27,7 +27,7 @@ object ServerMetadataManager {
                 val loaded: MutableMap<String, ServerMetadata>? = gson.fromJson(data, mapType)
                 metadata = loaded ?: mutableMapOf()
             } catch (e: JsonSyntaxException) {
-                LOGGER.warn("Failed to load history from JSON.", e)
+                LOGGER.warn("Failed to load metadata from JSON.", e)
                 return
             } catch (e: IOException) {
                 LOGGER.warn("Failed to read server history.", e)

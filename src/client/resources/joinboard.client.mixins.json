@@ -16,6 +16,7 @@
     "ConnectScreenAccessor",
     "JoinMultiplayerScreenMixin",
     "ScreenMixin",
+    "ServerDataMixin",
     "ServerEntryMixin"
   ]
 }

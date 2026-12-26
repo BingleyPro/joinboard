@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.gui.components
 
+import dev.bingley.joinboard.client.gui.screens.ServerHistoryScreen
 import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.ObjectSelectionList

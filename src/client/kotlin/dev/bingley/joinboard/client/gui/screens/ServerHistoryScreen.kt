@@ -62,6 +62,8 @@ class ServerHistoryScreen(
                 .bounds(width / 2 + 54, height - 28, 100, 20)
                 .build()
         )
+
+        updateButtons()
     }
 
     override fun onClose() {
@@ -157,11 +159,15 @@ class ServerHistoryScreen(
         val servers = ServerList(minecraft)
         servers.load()
 
+        val alreadySaved = (0 until servers.size()).any {
+            servers.get(it).ip == entry.address
+        }
+
         val addToServerListOption = ContextMenuItem(Component.translatable("joinboard.menu.add_to_server_list")) {
             addServer(entry)
         }
 
-        if (servers.get(entry.address) != null) {
+        if (alreadySaved) {
             addToServerListOption.enabled = false
         }
 
@@ -177,10 +183,12 @@ class ServerHistoryScreen(
                 entry.persistent = !entry.persistent
                 ServerHistoryManager.save()
                 historyList.refresh()
+                updateButtons()
             },
             ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
                 ServerHistoryManager.remove(entry)
                 historyList.refresh()
+                updateButtons()
             }
         )
     }
@@ -223,7 +231,7 @@ class ServerHistoryScreen(
                 }
             },
                 Component.translatable("joinboard.history.clear"),
-                Component.translatable("joinboard.config.history.clear.description")
+                Component.translatable("joinboard.history.clear.description")
             )
         )
 
