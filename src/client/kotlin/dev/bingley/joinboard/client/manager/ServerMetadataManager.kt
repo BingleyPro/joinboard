@@ -28,16 +28,40 @@ object ServerMetadataManager {
     private val filePath = FabricLoader.getInstance().configDir.resolve("joinboard/servers.json")
     private val LOGGER = LoggerFactory.getLogger("joinboard")
 
+    private enum class MetadataState {
+        READY, MIGRATION_PENDING, LOAD_FAILED
+    }
+
+    private var state = MetadataState.LOAD_FAILED
+
     fun load() {
         // Load metadata from disk
+
+        state = MetadataState.LOAD_FAILED
+
+        if (Files.notExists(filePath)) {
+            metadata.clear()
+            legacyMetadata.clear()
+            state = MetadataState.READY
+            return
+        }
+
         if (Files.exists(filePath)) {
             try {
                 val data = Files.readString(filePath)
+                val element = JsonParser.parseString(data)
 
-                val json = JsonParser.parseString(data).asJsonObject
+                if (!element.isJsonObject) {
+                    LOGGER.warn("Invalid server metadata format.")
+                    return
+                }
+
+                val json = element.asJsonObject
 
                 if (json.isEmpty) {
-                    metadata = mutableMapOf()
+                    metadata.clear()
+                    legacyMetadata.clear()
+                    state = MetadataState.READY
                     return
                 }
 
@@ -45,13 +69,27 @@ object ServerMetadataManager {
                     value.isJsonObject && value.asJsonObject.has("address")
                 }
 
-                if (isLegacy) {
-                    // Migrate
-                    val loaded: MutableMap<String, LegacyServerMetadata>? = gson.fromJson(data, mapType)
-                    legacyMetadata = loaded ?: mutableMapOf()
-                } else {
-                    val loaded: MutableMap<UUID, ServerMetadata>? = gson.fromJson(data, mapType)
-                    metadata = loaded ?: mutableMapOf()
+                val isCurrent = json.entrySet().all { [_, value] ->
+                    value.isJsonObject && value.asJsonObject.has("id")
+                }
+
+                when {
+                    isLegacy && !isCurrent -> {
+                        val loaded: MutableMap<String, LegacyServerMetadata>? = gson.fromJson(data, legacyMapType)
+                        legacyMetadata = loaded ?: return
+                        state = MetadataState.MIGRATION_PENDING
+                    }
+
+                    isCurrent && !isLegacy -> {
+                        val loaded: MutableMap<UUID, ServerMetadata>? = gson.fromJson(data, mapType)
+                        metadata = loaded ?: return
+                        state = MetadataState.READY
+                    }
+
+                    else -> {
+                        LOGGER.warn("Unrecognised server metadata format.")
+                        return
+                    }
                 }
             } catch (e: JsonSyntaxException) {
                 LOGGER.warn("Failed to load metadata from JSON.", e)
@@ -59,15 +97,27 @@ object ServerMetadataManager {
             } catch (e: IOException) {
                 LOGGER.warn("Failed to read server metadata.", e)
                 return
+            } catch (e: IllegalArgumentException) {
+                LOGGER.warn("Invalid UUID conversion.", e)
+                return
             }
         }
     }
 
     fun save(): Boolean {
+        if (state != MetadataState.READY) {
+            LOGGER.warn("Cannot save metadata while in state $state")
+            return false
+        }
+
+        return writeMetadata(metadata)
+    }
+
+    fun writeMetadata(data: Map<UUID, ServerMetadata>): Boolean {
         // Save metadata to disk
         try {
             Files.createDirectories(filePath.parent)
-            val dataToSave = gson.toJson(metadata)
+            val dataToSave = gson.toJson(data)
             val tempPath = filePath.resolveSibling("${filePath.fileName}.tmp")
 
 
@@ -111,8 +161,12 @@ object ServerMetadataManager {
 
         // Save backup
         try {
+            val backupPath = filePath.resolveSibling("servers.json.v1.1.0.bak")
+
             Files.createDirectories(filePath.parent)
-            Files.copy(filePath, filePath.resolveSibling("servers.json.v1.1.0.bak"))
+            if (Files.notExists(backupPath)) {
+                Files.copy(filePath, backupPath)
+            }
 
         } catch (e: IOException) {
             LOGGER.warn("Failed to save metadata to disk.", e)
@@ -134,6 +188,11 @@ object ServerMetadataManager {
                 notes = oldMetadata.notes,
                 tags = oldMetadata.tags.toMutableList()
             )
+        }
+
+        if (metadata.isNotEmpty() && save()) {
+            LOGGER.info("Migrated ${metadata.size} server entries")
+            legacyMetadata.clear()
         }
     }
 }
