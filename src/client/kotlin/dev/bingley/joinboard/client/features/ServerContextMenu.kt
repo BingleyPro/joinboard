@@ -3,12 +3,14 @@ package dev.bingley.joinboard.client.features
 import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.data.Colour
 import dev.bingley.joinboard.client.extension.ServerDataExtension
+import dev.bingley.joinboard.client.gui.components.FolderListEntry
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
 import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
 import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
 import dev.bingley.joinboard.client.gui.screens.ManageFolderScreen
 import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
+import dev.bingley.joinboard.client.mixin.ServerSelectionListInvoker
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
@@ -67,6 +69,13 @@ object ServerContextMenu {
                         return@click false
                     }
 
+                    is FolderListEntry -> {
+                        menu.open(event.x.toInt(), event.y.toInt(), createFolderMenuItems(clickedEntry.folder.id, screen))
+
+                        serverList.selected = clickedEntry
+                        return@click false
+                    }
+
                     null -> {
                         menu.open(event.x.toInt(), event.y.toInt(), createEmptyMenuItems(screen))
                         return@click false
@@ -116,6 +125,7 @@ object ServerContextMenu {
         val folderItems = ServerFolderManager.getFolders().map { folder ->
             ContextMenuItem(Component.literal(folder.name), colourSquare = folder.colour, checked = server.folderId == folder.id, enabled = server.folderId != folder.id) {
                 ServerMetadataManager.setFolder(server.id, folder.id)
+                refreshEntries(screen)
             }
         }
 
@@ -126,6 +136,7 @@ object ServerContextMenu {
         } else {
             ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
                 ServerMetadataManager.setFolder(server.id, null)
+                refreshEntries(screen)
             }
         }
 
@@ -176,6 +187,7 @@ object ServerContextMenu {
         return listOf(
             ContextMenuItem(collapseLabel) {
                 ServerFolderManager.toggleCollapsed(id)
+                refreshEntries(screen)
             },
             ContextMenuItem(Component.translatable("joinboard.menu.edit_folder")) {
                 minecraft.gui.setScreen(ManageFolderScreen(screen, folder = folder))
@@ -188,6 +200,7 @@ object ServerContextMenu {
             ),
             ContextMenuItem(Component.translatable("joinboard.menu.delete_folder")) {
                 ServerFolderManager.deleteFolder(id)
+                refreshEntries(screen)
             }
         )
     }
@@ -199,5 +212,13 @@ object ServerContextMenu {
             )
         }
         button?.onPress(input)
+    }
+
+    private fun refreshEntries(screen: JoinMultiplayerScreen) {
+        val list = screen.children()
+            .filterIsInstance<ServerSelectionList>()
+            .firstOrNull() ?: return
+
+        (list as ServerSelectionListInvoker).`joinboard$refreshEntries`()
     }
 }
