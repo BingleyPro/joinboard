@@ -8,5 +8,6 @@ data class ServerMetadata(
     var favourite: Boolean = false,
     var colour: Colour? = null,
     var notes: String = "",
-    val tags: MutableList<String> = mutableListOf()
+    val tags: MutableList<String> = mutableListOf(),
+    var folderId: UUID? = null
 )

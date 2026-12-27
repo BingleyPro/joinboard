@@ -46,7 +46,6 @@ object ServerMetadataManager {
             return
         }
 
-        if (Files.exists(filePath)) {
             try {
                 val data = Files.readString(filePath)
                 val element = JsonParser.parseString(data)
@@ -101,7 +100,6 @@ object ServerMetadataManager {
                 LOGGER.warn("Invalid UUID conversion.", e)
                 return
             }
-        }
     }
 
     fun save(): Boolean {
@@ -194,5 +192,25 @@ object ServerMetadataManager {
             LOGGER.info("Migrated ${metadata.size} server entries")
             legacyMetadata.clear()
         }
+    }
+
+    fun unassignFolder(folderId: UUID) {
+        for (server in metadata.values) {
+            if (server.folderId == folderId) {
+                server.folderId = null
+            }
+        }
+
+        save()
+    }
+
+    fun setFolder(serverId: UUID, folderId: UUID?) {
+        val server = metadata[serverId]
+
+        if (server != null) {
+            server.folderId = folderId
+        }
+
+        save()
     }
 }

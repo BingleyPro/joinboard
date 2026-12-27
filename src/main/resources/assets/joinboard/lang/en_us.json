@@ -15,6 +15,16 @@
   "joinboard.menu.copy_address": "Copy",
   "joinboard.menu.persistent": "Make Persistent",
   "joinboard.menu.unpersistent": "Clear Persistence",
+  "joinboard.menu.create_folder": "Create Folder",
+  "joinboard.menu.create_folder_with_server": "Create Folder with Server",
+  "joinboard.menu.create_folder_with_servers": "Create Folder with Servers",
+  "joinboard.menu.move_to_folder": "Move to Folder",
+  "joinboard.menu.remove_from_folder": "Remove from Folder",
+  "joinboard.menu.expand": "Expand",
+  "joinboard.menu.collapse": "Collapse",
+  "joinboard.menu.edit_folder": "Edit Folder",
+  "joinboard.menu.rename": "Rename",
+  "joinboard.menu.delete_folder": "Delete Folder",
 
   "joinboard.history.title": "Server History",
   "joinboard.history.button": "History",
@@ -44,6 +54,12 @@
 
   "joinboard.history.empty": "No server history yet",
   "joinboard.history.empty.description": "Servers you connect to using Direct Connection will appear here.",
+
+  "joinboard.folder.create": "Create Folder",
+  "joinboard.folder.edit": "Edit Folder",
+  "joinboard.folder.name": "Folder Name",
+  "joinboard.folder.colour": "Folder Colour",
+  "joinboard.folder.colour.none": "None",
 
   "joinboard.config.title": "Joinboard Settings",
   "joinboard.config.category.privacy": "Privacy",

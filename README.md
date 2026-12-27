@@ -59,6 +59,7 @@ Please note that Joinboard is a client-side only mod, and does not need to be in
 ## Configuration
 <details>
 <summary>General</summary>
+<br>
 
 **Server History**
 
@@ -75,6 +76,7 @@ Please note that Joinboard is a client-side only mod, and does not need to be in
 
 <details>
 <summary>Privacy</summary>
+<br>
 
 **IP Hiding**
 
@@ -89,6 +91,7 @@ Please note that Joinboard is a client-side only mod, and does not need to be in
 
 <details>
 <summary>Appearance</summary>
+<br>
 
 **General**
 
@@ -136,7 +139,6 @@ Masking is visual only, so the storage of those server addresses are not affecte
 - Show servers that friends are on (potentially)
 
 ## Issues
-- Server data is only stored by IP address
 - Highlighting appears broken over a hidden address
 - Server history doesn't hide addresses
 

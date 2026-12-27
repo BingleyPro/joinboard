@@ -6,6 +6,8 @@ import dev.bingley.joinboard.client.extension.ServerDataExtension
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
 import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
 import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
+import dev.bingley.joinboard.client.gui.screens.ManageFolderScreen
+import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
@@ -13,6 +15,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
+import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.network.chat.Component
 import java.util.UUID
 
@@ -47,16 +50,27 @@ object ServerContextMenu {
                 val serverList: ServerSelectionList =
                     screen.children().filterIsInstance<ServerSelectionList>().firstOrNull() ?: return@click true
 
+                if (!serverList.isMouseOver(event.x, event.y)) return@click true
+
                 val clickedEntry = serverList.getChildAt(event.x, event.y).orElse(null)
 
-                if (clickedEntry !is ServerSelectionList.OnlineServerEntry) return@click true
+                when (clickedEntry) {
+                    is ServerSelectionList.OnlineServerEntry -> {
+                        val extension = clickedEntry.serverData as ServerDataExtension
 
-                val extension = clickedEntry.serverData as ServerDataExtension
+                        menu.open(event.x.toInt(), event.y.toInt(), createServerMenuItems(extension.`joinboard$getId`(), screen))
 
-                menu.open(event.x.toInt(), event.y.toInt(), createMenuItems(extension.`joinboard$getId`(), screen))
+                        serverList.selected = clickedEntry
+                        return@click false
+                    }
 
-                serverList.selected = clickedEntry
-                return@click false
+                    null -> {
+                        menu.open(event.x.toInt(), event.y.toInt(), createEmptyMenuItems(screen))
+                        return@click false
+                    }
+                }
+
+                return@click true
             }
 
             ScreenEvents.afterExtract(screen).register { screen, graphics, mouseX, mouseY, _ ->
@@ -84,7 +98,7 @@ object ServerContextMenu {
         return menu.isMouseOver(mouseX, mouseY)
     }
 
-    private fun createMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
+    private fun createServerMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         val server = ServerMetadataManager.getOrCreateMetadata(id)
 
         val favouriteLabel = Component.translatable(if (server.favourite) "joinboard.menu.unfavourite" else "joinboard.menu.favourite")
@@ -96,14 +110,20 @@ object ServerContextMenu {
             }
         }
 
+        val folderItems = ServerFolderManager.getFolders().map { folder ->
+            ContextMenuItem(Component.literal(folder.name), colourSquare = folder.colour, checked = server.folderId == folder.id) {
+                server.folderId = folder.id
+                ServerFolderManager.save()
+            }
+        }
+
+        val folderOption = if (ServerMetadataManager.getMetadata(id)?.folderId == null) ContextMenuItem(Component.translatable("joinboard.create_folder_with_server")) {
+            ManageFolderScreen(screen, serverIds = listOf(id))
+        } else ContextMenuItem(Component.translatable("joinboard.remove_from_folder"))
+
         return listOf(
             ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
-                val editButton = screen.children().filterIsInstance<Button>().firstOrNull {
-                    it.message == Component.translatable(
-                        "selectServer.edit"
-                    )
-                }
-                editButton?.onPress(input)
+                pressVanillaButton(screen, "selectServer.edit", input)
             },
             ContextMenuItem(favouriteLabel) {
                 server.favourite = !server.favourite
@@ -115,7 +135,64 @@ object ServerContextMenu {
                         server.colour = null
                         ServerMetadataManager.save()
                     }
-                )
+                ),
+            ContextMenuItem(Component.translatable("joinboard.menu.move_to_folder"), items = folderItems, enabled = ServerFolderManager.getFolders()
+                .isNotEmpty()),
+            folderOption)
+    }
+
+    private fun createEmptyMenuItems(screen: JoinMultiplayerScreen): List<ContextMenuItem> {
+        return listOf(
+            ContextMenuItem(Component.translatable("joinboard.menu.create_folder")) {
+                ManageFolderScreen(screen)
+            },
+            ContextMenuItem(Component.translatable("selectServer.add")) { input ->
+                pressVanillaButton(screen, "selectServer.add", input)
+            },
+            ContextMenuItem(Component.translatable("selectServer.refresh")) { input ->
+                pressVanillaButton(screen, "selectServer.refresh", input)
+            }
+        )
+    }
+
+    private fun createFolderMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
+        val folder = ServerFolderManager.getFolder(id) ?: return listOf()
+
+        val collapseLabel = Component.translatable(if (folder.collapsed) "Expand" else "Collapse")
+
+        val colourItems = Colour.entries.map { colour ->
+            ContextMenuItem(colour.displayName, colourSquare = colour, checked = folder.colour == colour) {
+                folder.colour = colour
+                ServerFolderManager.save()
+            }
+        }
+
+        return listOf(
+            ContextMenuItem(collapseLabel) {
+                ServerFolderManager.toggleCollapsed(id)
+            },
+            ContextMenuItem(Component.translatable("joinboard.menu.edit_folder")) {
+                ManageFolderScreen(screen, folder = folder)
+            },
+            ContextMenuItem(
+                Component.translatable("joinboard.menu.set_colour"), items = colourItems +
+                        ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                            folder.colour = null
+                            ServerFolderManager.save()
+                        }
+            ),
+            ContextMenuItem(Component.translatable("joinboard.menu.delete_folder")) {
+                ServerFolderManager.deleteFolder(id)
+            }
+        )
+    }
+
+    private fun pressVanillaButton(screen: JoinMultiplayerScreen, translationKey: String, input: InputWithModifiers) {
+        val button = screen.children().filterIsInstance<Button>().firstOrNull {
+            it.message == Component.literal(
+                translationKey
             )
+        }
+        button?.onPress(input)
     }
 }

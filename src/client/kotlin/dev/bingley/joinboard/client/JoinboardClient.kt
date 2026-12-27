@@ -4,6 +4,7 @@ import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.features.AddressHider
 import dev.bingley.joinboard.client.features.ServerContextMenu
 import dev.bingley.joinboard.client.features.ServerHistory
+import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import net.fabricmc.api.ClientModInitializer
@@ -17,6 +18,7 @@ object JoinboardClient : ClientModInitializer {
 		// Load data
 		ServerMetadataManager.load()
 		ServerHistoryManager.load()
+		ServerFolderManager.load()
 
 		// Register features
 		AddressHider.register()
