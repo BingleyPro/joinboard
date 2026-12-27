@@ -1,14 +1,18 @@
 package dev.bingley.joinboard.client.gui.components
 
+import com.mojang.blaze3d.platform.InputConstants
 import dev.bingley.joinboard.client.data.ServerFolder
+import dev.bingley.joinboard.client.manager.ServerFolderManager
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 
 class FolderListEntry(
     val folder: ServerFolder,
-    val serverCount: Int
+    val serverCount: Int,
+    private val refresh: () -> Unit
 ) : ServerSelectionList.Entry() {
     private val font = Minecraft.getInstance().font
 
@@ -18,6 +22,7 @@ class FolderListEntry(
     }
 
     override fun join() {
+        toggleFolder()
     }
 
     override fun getNarration(): Component {
@@ -54,11 +59,25 @@ class FolderListEntry(
         // Folder name
         val folderName = font.plainSubstrByWidth(folder.name, (countX - nameX - 4).coerceAtLeast(0))
 
-        graphics.text(font, folderName, contentX + 35, textY, 0xFFFFFFFF.toInt())
+        graphics.text(font, folderName, nameX, textY, 0xFFFFFFFF.toInt())
 
     }
 
     override fun setHeight(height: Int) {
         super.setHeight(18)
+    }
+
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            toggleFolder()
+            return true
+        }
+
+        return super.mouseClicked(event, doubleClick)
+    }
+
+    private fun toggleFolder() {
+        ServerFolderManager.toggleCollapsed(folder.id)
+        refresh()
     }
 }

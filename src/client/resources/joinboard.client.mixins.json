@@ -19,6 +19,7 @@
     "ServerDataMixin",
     "ServerEntryMixin",
     "ServerListMixin",
+    "ServerSelectionListInvoker",
     "ServerSelectionListMixin"
   ]
 }
