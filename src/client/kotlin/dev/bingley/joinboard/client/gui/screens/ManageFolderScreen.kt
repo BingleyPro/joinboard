@@ -59,7 +59,7 @@ class ManageFolderScreen(
             Button.builder(getColourLabel()) {
                 colourMenu.open(colourButton.x, colourButton.y + colourButton.height, createColourMenuItems())
             }
-                .bounds(width / 2 - 100, 104, 200, 20)
+                .bounds(width / 2 - 100, 107, 200, 20)
                 .build()
         )
 
