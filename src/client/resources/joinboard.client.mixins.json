@@ -18,6 +18,7 @@
     "ScreenMixin",
     "ServerDataMixin",
     "ServerEntryMixin",
-    "ServerListMixin"
+    "ServerListMixin",
+    "ServerSelectionListMixin"
   ]
 }

@@ -141,6 +141,7 @@ Masking is visual only, so the storage of those server addresses are not affecte
 ## Issues
 - Highlighting appears broken over a hidden address
 - Server history doesn't hide addresses
+- Hovering over colour dropdown on the create/edit folder screen still highlights things behind it
 
 ## Contributing
 This is currently a personal project that I am working on, so I won't be accepting pull requests or other contributions at this stage. You can help by reporting issues if you find any.
