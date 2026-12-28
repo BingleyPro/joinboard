@@ -13,8 +13,8 @@ import net.fabricmc.api.ClientModInitializer
 object JoinboardClient : ClientModInitializer {
 	override fun onInitializeClient() {
 		// Load configuration
-		JoinboardConfig.HANDLER.load()
-		JoinboardConfig.HANDLER.save()
+		ConfigManager.HANDLER.load()
+		ConfigManager.HANDLER.save()
 
 		// Load data
 		ServerMetadataManager.load()

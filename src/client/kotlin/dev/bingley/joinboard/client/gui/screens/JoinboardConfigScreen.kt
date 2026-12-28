@@ -14,7 +14,7 @@ class JoinboardConfigScreen(config: YetAnotherConfigLib, parent: Screen) : YACLS
         val option = GeneralCategory.maxHistoryEntriesOption
 
         if (option.changed()) {
-            val oldLimit = JoinboardConfig.HANDLER.instance().maxHistoryEntries
+            val oldLimit = ConfigManager.HANDLER.instance().maxHistoryEntries
             val newLimit = option.pendingValue()
             val removalCount = ServerHistoryManager.getRemovalCount(newLimit)
 

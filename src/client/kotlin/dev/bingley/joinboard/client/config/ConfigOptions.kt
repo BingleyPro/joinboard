@@ -8,14 +8,22 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder
 import net.minecraft.network.chat.Component
 import kotlin.reflect.KMutableProperty1
 
-object ConfigOptions {
-    fun booleanOption(key: String, property: KMutableProperty1<JoinboardConfig, Boolean>): Option<Boolean> {
+class ConfigOptions<C>(
+    private val section: (JoinboardConfig) -> C
+) {
+    private val defaults
+        get() = section(ConfigManager.HANDLER.defaults())
+
+    private val config
+        get() = section(ConfigManager.config)
+
+    fun booleanOption(key: String, property: KMutableProperty1<C, Boolean>): Option<Boolean> {
         return Option.createBuilder<Boolean>()
             .name(Component.translatable("joinboard.config.$key"))
             .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(defaults), { property.get(config) },
+                { property.set(config, it) }
             )
             .controller(TickBoxControllerBuilder::create)
             .build()
@@ -23,7 +31,7 @@ object ConfigOptions {
 
     fun integerSliderOption(
         key: String,
-        property: KMutableProperty1<JoinboardConfig, Int>,
+        property: KMutableProperty1<C, Int>,
         min: Int,
         max: Int,
         step: Int = 1
@@ -32,8 +40,8 @@ object ConfigOptions {
             .name(Component.translatable("joinboard.config.$key"))
             .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(defaults), { property.get(config) },
+                { property.set(config, it) }
             )
             .controller { opt ->
                 IntegerSliderControllerBuilder.create(opt)
@@ -45,7 +53,7 @@ object ConfigOptions {
 
     fun <T : Enum<T>> enumOption(
         key: String,
-        property: KMutableProperty1<JoinboardConfig, T>,
+        property: KMutableProperty1<C, T>,
         enumClass: Class<T>,
         description: ((T) -> OptionDescription)? = null
     ): Option<T> {
@@ -56,8 +64,8 @@ object ConfigOptions {
                     ?: OptionDescription.of(Component.translatable("joinboard.config.$key.description"))
             }
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(defaults), { property.get(config) },
+                { property.set(config, it) }
             )
             .controller { opt ->
                 EnumControllerBuilder.create(opt)

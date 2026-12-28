@@ -38,7 +38,7 @@ class ServerHistoryListEntry(
     }
 
     private fun getTooltipLines(): List<Component> {
-        val config = JoinboardConfig.HANDLER.instance()
+        val config = ConfigManager.HANDLER.instance()
 
         val attemptGroups =
             getAttemptGroups(config.combineJoinAttemptTooltips && (entry.attemptCount > config.maxTooltipAttemptLength || config.alwaysCombineTooltipAttempts))

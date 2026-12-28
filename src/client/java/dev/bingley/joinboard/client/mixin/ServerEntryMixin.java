@@ -39,7 +39,7 @@ public class ServerEntryMixin {
 
     @Inject(method = "extractContent", at = @At("RETURN"))
     private void newExtractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
-        var config = JoinboardConfig.Companion.getHANDLER().instance();
+        var config = ConfigManager.INSTANCE.getHANDLER().instance();
 
         ServerSelectionList.OnlineServerEntry serverEntry = (ServerSelectionList.OnlineServerEntry) (Object) this;
 
