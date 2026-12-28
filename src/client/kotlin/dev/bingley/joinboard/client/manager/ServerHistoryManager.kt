@@ -3,6 +3,7 @@ package dev.bingley.joinboard.client.manager
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.data.ServerJoinResult
@@ -62,9 +63,9 @@ object ServerHistoryManager {
     }
 
     fun recordAttempt(address: String, result: ServerJoinResult) {
-        val config = ConfigManager.HANDLER.instance()
+        val config = ConfigManager.config.serverHistory
 
-        if  (!config.recordHistory || config.maxHistoryEntries == 0) return
+        if  (!config.record || config.maxHistoryEntries == 0) return
 
         if ((!config.recordFailedAttempts && result == ServerJoinResult.FAIL) || (!config.recordAbortedAttempts && result == ServerJoinResult.ABORTED)) return
 
@@ -103,7 +104,7 @@ object ServerHistoryManager {
     }
 
     fun checkHistoryLimit() {
-        val limit = ConfigManager.HANDLER.instance().maxHistoryEntries
+        val limit = ConfigManager.HANDLER.instance().serverHistory.maxHistoryEntries
 
         repeat(getRemovalCount(limit)) {
             val index = servers.indexOfLast { !it.persistent }

@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client
 
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.features.AddressHider
 import dev.bingley.joinboard.client.features.ServerContextMenu

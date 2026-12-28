@@ -1,10 +1,8 @@
 package dev.bingley.joinboard.client.config
 
 import dev.bingley.joinboard.client.config.categories.AdvancedCategory
-import dev.bingley.joinboard.client.config.categories.AppearanceCategory
 import dev.bingley.joinboard.client.config.categories.CustomisationCategory
 import dev.bingley.joinboard.client.config.categories.GeneralCategory
-import dev.bingley.joinboard.client.config.categories.PrivacyCategory
 import dev.bingley.joinboard.client.gui.screens.JoinboardConfigScreen
 import dev.bingley.joinboard.client.manager.ServerHistoryManager
 import dev.isxander.yacl3.api.YetAnotherConfigLib

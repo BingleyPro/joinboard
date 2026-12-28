@@ -9,7 +9,8 @@ import net.minecraft.network.chat.Component
 import kotlin.reflect.KMutableProperty1
 
 class ConfigOptions<C>(
-    private val section: (JoinboardConfig) -> C
+    private val section: (JoinboardConfig) -> C,
+    private val prefix: String
 ) {
     private val defaults
         get() = section(ConfigManager.HANDLER.defaults())
@@ -19,8 +20,8 @@ class ConfigOptions<C>(
 
     fun booleanOption(key: String, property: KMutableProperty1<C, Boolean>): Option<Boolean> {
         return Option.createBuilder<Boolean>()
-            .name(Component.translatable("joinboard.config.$key"))
-            .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
+            .name(Component.translatable("joinboard.config.$prefix.$key"))
+            .description(OptionDescription.of(Component.translatable("joinboard.config.$prefix.$key.description")))
             .binding(
                 property.get(defaults), { property.get(config) },
                 { property.set(config, it) }
@@ -37,8 +38,8 @@ class ConfigOptions<C>(
         step: Int = 1
     ): Option<Int> {
         return Option.createBuilder<Int>()
-            .name(Component.translatable("joinboard.config.$key"))
-            .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
+            .name(Component.translatable("joinboard.config.$prefix.$key"))
+            .description(OptionDescription.of(Component.translatable("joinboard.config.$prefix.$key.description")))
             .binding(
                 property.get(defaults), { property.get(config) },
                 { property.set(config, it) }
@@ -58,10 +59,10 @@ class ConfigOptions<C>(
         description: ((T) -> OptionDescription)? = null
     ): Option<T> {
         return Option.createBuilder<T>()
-            .name(Component.translatable("joinboard.config.$key"))
+            .name(Component.translatable("joinboard.config.$prefix.$key"))
             .description { value ->
                 description?.invoke(value)
-                    ?: OptionDescription.of(Component.translatable("joinboard.config.$key.description"))
+                    ?: OptionDescription.of(Component.translatable("joinboard.config.$prefix.$key.description"))
             }
             .binding(
                 property.get(defaults), { property.get(config) },
