@@ -10,7 +10,7 @@ object ContextMenuRenderer {
     private val ARROW = Identifier.fromNamespaceAndPath("joinboard", "submenu_arrow")
     
     private val config
-        get() = JoinboardConfig.HANDLER.instance()
+        get() = ConfigManager.HANDLER.instance()
 
     fun render(menu: ContextMenu, graphics: GuiGraphicsExtractor, font: Font) {
         if (!menu.isOpen) return

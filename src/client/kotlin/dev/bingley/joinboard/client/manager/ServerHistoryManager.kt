@@ -62,7 +62,7 @@ object ServerHistoryManager {
     }
 
     fun recordAttempt(address: String, result: ServerJoinResult) {
-        val config = JoinboardConfig.HANDLER.instance()
+        val config = ConfigManager.HANDLER.instance()
 
         if  (!config.recordHistory || config.maxHistoryEntries == 0) return
 
@@ -103,7 +103,7 @@ object ServerHistoryManager {
     }
 
     fun checkHistoryLimit() {
-        val limit = JoinboardConfig.HANDLER.instance().maxHistoryEntries
+        val limit = ConfigManager.HANDLER.instance().maxHistoryEntries
 
         repeat(getRemovalCount(limit)) {
             val index = servers.indexOfLast { !it.persistent }

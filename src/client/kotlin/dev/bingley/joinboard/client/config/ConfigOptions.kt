@@ -14,8 +14,8 @@ object ConfigOptions {
             .name(Component.translatable("joinboard.config.$key"))
             .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(ConfigManager.HANDLER.defaults()), { property.get(ConfigManager.HANDLER.instance()) },
+                { value -> property.set(ConfigManager.HANDLER.instance(), value) }
             )
             .controller(TickBoxControllerBuilder::create)
             .build()
@@ -32,8 +32,8 @@ object ConfigOptions {
             .name(Component.translatable("joinboard.config.$key"))
             .description(OptionDescription.of(Component.translatable("joinboard.config.$key.description")))
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(ConfigManager.HANDLER.defaults()), { property.get(ConfigManager.HANDLER.instance()) },
+                { value -> property.set(ConfigManager.HANDLER.instance(), value) }
             )
             .controller { opt ->
                 IntegerSliderControllerBuilder.create(opt)
@@ -56,8 +56,8 @@ object ConfigOptions {
                     ?: OptionDescription.of(Component.translatable("joinboard.config.$key.description"))
             }
             .binding(
-                property.get(JoinboardConfig.HANDLER.defaults()), { property.get(JoinboardConfig.HANDLER.instance()) },
-                { value -> property.set(JoinboardConfig.HANDLER.instance(), value) }
+                property.get(ConfigManager.HANDLER.defaults()), { property.get(ConfigManager.HANDLER.instance()) },
+                { value -> property.set(ConfigManager.HANDLER.instance(), value) }
             )
             .controller { opt ->
                 EnumControllerBuilder.create(opt)

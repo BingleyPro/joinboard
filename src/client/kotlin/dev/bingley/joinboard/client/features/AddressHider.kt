@@ -25,7 +25,7 @@ object AddressHider {
 
             if (addressBox == null) return@register
 
-            val config = JoinboardConfig.HANDLER.instance()
+            val config = ConfigManager.HANDLER.instance()
 
             var hidden = if (config.hideServerAddresses && screen is ManageServerScreen) {
                 true

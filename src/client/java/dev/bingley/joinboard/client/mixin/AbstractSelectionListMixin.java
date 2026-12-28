@@ -29,7 +29,7 @@ public class AbstractSelectionListMixin {
             return original;
         }
 
-        var config = JoinboardConfig.Companion.getHANDLER().instance();
+        var config = ConfigManager.INSTANCE.getHANDLER().instance();
 
         var extension = (ServerDataExtension) ((ServerSelectionList.OnlineServerEntry) selected).getServerData();
 

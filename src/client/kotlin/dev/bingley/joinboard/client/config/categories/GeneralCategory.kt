@@ -14,7 +14,7 @@ object GeneralCategory {
 
     fun create(): ConfigCategory {
         val recordHistoryOption = ConfigOptions.booleanOption(
-            "record_history", JoinboardConfig::recordHistory
+            "record_history",
         )
 
         val recordFailedAttemptsOption = ConfigOptions.booleanOption(
