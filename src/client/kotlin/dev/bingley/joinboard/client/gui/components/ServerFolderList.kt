@@ -32,6 +32,8 @@ object ServerFolderList {
 
         entries.clear()
 
+        val uncategorised = groupedServers[null].orEmpty().toSet()
+
         for (id in order) {
             val folder = foldersById[id]
             val server = serversById[id]
@@ -44,8 +46,6 @@ object ServerFolderList {
                     entries += folderServers
                 }
             } else if (server != null) {
-                val uncategorised = groupedServers[null].orEmpty().toSet()
-
                 if (server in uncategorised) {
                     entries += server
                 }

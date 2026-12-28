@@ -21,7 +21,8 @@ import java.util.UUID
 class ManageFolderScreen(
     private val parent: Screen,
     private val folder: ServerFolder? = null,
-    private val serverIds: List<UUID> = emptyList()
+    private val serverIds: List<UUID> = emptyList(),
+    private val onConfirm: () -> Unit = {}
 ): Screen(
     Component.translatable(
         if (folder == null) "joinboard.folder.create" else "joinboard.folder.edit"
@@ -77,7 +78,10 @@ class ManageFolderScreen(
     }
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+        val widgetMouseX = if (colourMenu.isOpen) -1 else mouseX
+        val widgetMouseY = if (colourMenu.isOpen) -1 else mouseY
+
+        super.extractRenderState(graphics, widgetMouseX, widgetMouseY, a)
 
         // Title
         graphics.centeredText(font, title, width / 2, 17, 0xFFFFFFFF.toInt())
@@ -151,6 +155,7 @@ class ManageFolderScreen(
         }
 
         onClose()
+        onConfirm()
     }
 
     override fun onClose() {

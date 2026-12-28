@@ -10,6 +10,7 @@ import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
 import dev.bingley.joinboard.client.gui.screens.ManageFolderScreen
 import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
+import dev.bingley.joinboard.client.manager.ServerOrderManager
 import dev.bingley.joinboard.client.mixin.ServerSelectionListInvoker
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
@@ -122,7 +123,9 @@ object ServerContextMenu {
             }
         }
 
-        val folderItems = ServerFolderManager.getFolders().map { folder ->
+        val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
+
+        val folderItems = orderedFolders.map { folder ->
             ContextMenuItem(Component.literal(folder.name), colourSquare = folder.colour, checked = server.folderId == folder.id, enabled = server.folderId != folder.id) {
                 ServerMetadataManager.setFolder(server.id, folder.id)
                 refreshEntries(screen)
@@ -131,7 +134,9 @@ object ServerContextMenu {
 
         val folderOption = if (server.folderId == null) {
             ContextMenuItem(Component.translatable("joinboard.menu.create_folder_with_server")) {
-                minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)))
+                minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)) {
+                    refreshEntries(screen)
+                })
             }
         } else {
             ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
@@ -162,7 +167,9 @@ object ServerContextMenu {
     private fun createEmptyMenuItems(screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         return listOf(
             ContextMenuItem(Component.translatable("joinboard.menu.create_folder")) {
-                minecraft.gui.setScreen(ManageFolderScreen(screen))
+                minecraft.gui.setScreen(ManageFolderScreen(screen) {
+                    refreshEntries(screen)
+                })
             },
             ContextMenuItem(Component.translatable("selectServer.add")) { input ->
                 pressVanillaButton(screen, "selectServer.add", input)
@@ -190,7 +197,9 @@ object ServerContextMenu {
                 refreshEntries(screen)
             },
             ContextMenuItem(Component.translatable("joinboard.menu.edit_folder")) {
-                minecraft.gui.setScreen(ManageFolderScreen(screen, folder = folder))
+                minecraft.gui.setScreen(ManageFolderScreen(screen, folder = folder) {
+                    refreshEntries(screen)
+                })
             },
             ContextMenuItem(
                 Component.translatable("joinboard.menu.set_colour"), items = colourItems +

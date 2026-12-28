@@ -22,6 +22,7 @@ Joinboard is a client-side mod that enhances Minecraft's multiplayer experience 
 - Mark favourite servers
 - Assign colour strips to servers
 - Access quick server actions with right-click context menus
+- Organise servers within folders
 
 **Server history**
 - Track successful, failed and aborted connection attempts to a server
@@ -126,7 +127,6 @@ Masking is visual only, so the storage of those server addresses are not affecte
 ## Roadmap
 ### Planned Features
 - Search, sort, and filter options for servers
-- Server folders
 - Multi-selection
 - Multiple connection profiles per server
 - Automatic fallback addresses

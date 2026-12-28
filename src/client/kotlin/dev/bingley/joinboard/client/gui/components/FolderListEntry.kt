@@ -41,6 +41,8 @@ class FolderListEntry(
         val countX = contentRight - font.width(countText) - 2
         val nameX = contentX + 35
 
+        val triangleY = if (folder.collapsed) textY else textY + 1
+
         // Coloured background (25% opacity)
         folder.colour?.let { colour ->
             val background = (colour.opaque and 0x00FFFFFF) or 0x40000000
@@ -55,7 +57,7 @@ class FolderListEntry(
         // Expand/collapse triangle
         val triangle = if (folder.collapsed) "▶" else "▼"
 
-        graphics.text(font, triangle, contentX + 5, textY + 1, 0xFFFFFFFF.toInt())
+        graphics.text(font, triangle, contentX + 5, triangleY, 0xFFFFFFFF.toInt())
 
         // Server count
         graphics.text(font, countText, countX, textY, 0xFFAAAAAA.toInt())
