@@ -188,8 +188,8 @@ object ServerMetadataManager {
             )
         }
 
-        if (metadata.isNotEmpty() && save()) {
-            LOGGER.info("Migrated ${metadata.size} server entries")
+        if (metadata.isNotEmpty() && writeMetadata(metadata)) {
+            state = MetadataState.READY
             legacyMetadata.clear()
         }
     }
@@ -205,12 +205,9 @@ object ServerMetadataManager {
     }
 
     fun setFolder(serverId: UUID, folderId: UUID?) {
-        val server = metadata[serverId]
+        val server = getOrCreateMetadata(serverId)
 
-        if (server != null) {
-            server.folderId = folderId
-        }
-
+        server.folderId = folderId
         save()
     }
 }

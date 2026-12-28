@@ -2,6 +2,7 @@ package dev.bingley.joinboard.client.gui.screens
 
 import dev.bingley.joinboard.client.data.Colour
 import dev.bingley.joinboard.client.data.ServerFolder
+import dev.bingley.joinboard.client.gui.components.FolderListEntry
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
 import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
 import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer

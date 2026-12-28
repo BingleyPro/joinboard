@@ -36,7 +36,7 @@ class FolderListEntry(
         hovered: Boolean,
         a: Float
     ) {
-        val textY = contentY + (contentHeight - font.lineHeight) / 2
+        val textY = contentY + (contentHeight - font.lineHeight) / 2 + 1
         val countText = "($serverCount)"
         val countX = contentRight - font.width(countText) - 2
         val nameX = contentX + 35
@@ -45,13 +45,17 @@ class FolderListEntry(
         folder.colour?.let { colour ->
             val background = (colour.opaque and 0x00FFFFFF) or 0x40000000
 
-            graphics.fill(contentX, contentY, contentRight, contentBottom, background)
+            graphics.fill(contentX - 1,
+                contentY - 1,
+                contentRight + 1,
+                contentBottom + 1,
+                background)
         }
 
         // Expand/collapse triangle
         val triangle = if (folder.collapsed) "▶" else "▼"
 
-        graphics.text(font, triangle, contentX + 5, textY, 0xFFFFFFFF.toInt())
+        graphics.text(font, triangle, contentX + 5, textY + 1, 0xFFFFFFFF.toInt())
 
         // Server count
         graphics.text(font, countText, countX, textY, 0xFFAAAAAA.toInt())
@@ -69,8 +73,18 @@ class FolderListEntry(
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            toggleFolder()
-            return true
+            val relativeX = event.x - contentX
+            val clickedTriangle = relativeX in 0.0..<16.0
+
+            if (clickedTriangle) {
+                if (!doubleClick) toggleFolder()
+                return true
+            }
+
+            if (doubleClick) {
+                toggleFolder()
+                return true
+            }
         }
 
         return super.mouseClicked(event, doubleClick)
