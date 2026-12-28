@@ -2,12 +2,12 @@ package dev.bingley.joinboard.client.gui.screens
 
 import dev.bingley.joinboard.client.data.Colour
 import dev.bingley.joinboard.client.data.ServerFolder
-import dev.bingley.joinboard.client.gui.components.FolderListEntry
 import dev.bingley.joinboard.client.gui.menu.ContextMenu
 import dev.bingley.joinboard.client.gui.menu.ContextMenuItem
 import dev.bingley.joinboard.client.gui.menu.ContextMenuRenderer
 import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
+import dev.bingley.joinboard.client.manager.ServerOrderManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
@@ -134,6 +134,11 @@ class ManageFolderScreen(
 
         targetFolder.name = name
         targetFolder.colour = selectedColour
+
+        if (folder == null && serverIds.isNotEmpty()) {
+            ServerOrderManager.insertBefore(targetFolder.id, serverIds.first())
+            ServerOrderManager.save()
+        }
 
         for (id in serverIds) {
             ServerMetadataManager.setFolder(id, targetFolder.id)

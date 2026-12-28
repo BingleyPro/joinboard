@@ -5,7 +5,6 @@ import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
 import dev.bingley.joinboard.client.manager.ServerOrderManager
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
-import net.minecraft.client.multiplayer.ServerData
 
 object ServerFolderList {
     fun groupEntries(entries: MutableList<ServerSelectionList.Entry>, refresh: () -> Unit) {
@@ -45,7 +44,9 @@ object ServerFolderList {
                     entries += folderServers
                 }
             } else if (server != null) {
-                if (server in groupedServers[null].orEmpty()) {
+                val uncategorised = groupedServers[null].orEmpty().toSet()
+
+                if (server in uncategorised) {
                     entries += server
                 }
             }

@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.Collections
 import java.util.UUID
 
 object ServerOrderManager {
@@ -22,9 +23,14 @@ object ServerOrderManager {
     private val filePath = FabricLoader.getInstance().configDir.resolve("joinboard/order.json")
     private val LOGGER = LoggerFactory.getLogger("joinboard")
 
+    private var loadedSuccessfully = false
+
     fun load() {
+        loadedSuccessfully = false
+
         if (Files.notExists(filePath)) {
             order.clear()
+            loadedSuccessfully = true
             return
         }
 
@@ -41,6 +47,7 @@ object ServerOrderManager {
 
             if (json.isEmpty) {
                 order.clear()
+                loadedSuccessfully = true
                 return
             }
 
@@ -58,9 +65,13 @@ object ServerOrderManager {
             LOGGER.warn("Invalid UUID conversion.", e)
             return
         }
+
+        loadedSuccessfully = true
     }
 
     fun save(): Boolean {
+        if (!loadedSuccessfully) return false
+
         try {
             Files.createDirectories(filePath.parent)
             val dataToSave = gson.toJson(order)
@@ -126,5 +137,53 @@ object ServerOrderManager {
             order = newOrder.toMutableList()
             save()
         }
+    }
+
+    private fun getParentFolderId(id: UUID): UUID? {
+        val folderId = ServerMetadataManager.getMetadata(id)?.folderId
+
+        return folderId?.takeIf { ServerFolderManager.getFolder(it) != null }
+    }
+
+    fun getSiblings(id: UUID): List<UUID> {
+        val parentId = getParentFolderId(id)
+
+        return order.filter { getParentFolderId(it) == parentId }
+    }
+
+    fun moveUp(id: UUID) {
+        moveBy(id, -1)
+    }
+
+    fun moveDown(id: UUID) {
+        moveBy(id, 1)
+    }
+
+    private fun moveBy(id: UUID, offset: Int) {
+        val siblings = getSiblings(id)
+        val index = siblings.indexOf(id)
+        if (index == -1 ) return
+
+        val target = siblings.getOrNull(index + offset) ?: return
+
+        val pos1 = order.indexOf(id)
+        val pos2 = order.indexOf(target)
+
+        Collections.swap(order, pos1, pos2)
+        save()
+    }
+
+    fun canMoveUp(id: UUID): Boolean {
+        val siblings = getSiblings(id)
+        val index = siblings.indexOf(id)
+
+        return index > 0
+    }
+
+    fun canMoveDown(id: UUID): Boolean {
+        val siblings = getSiblings(id)
+        val index = siblings.indexOf(id)
+
+        return index != -1 && index < siblings.lastIndex
     }
 }

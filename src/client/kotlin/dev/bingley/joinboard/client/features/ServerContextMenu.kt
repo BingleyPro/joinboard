@@ -214,7 +214,7 @@ object ServerContextMenu {
         button?.onPress(input)
     }
 
-    private fun refreshEntries(screen: JoinMultiplayerScreen) {
+    fun refreshEntries(screen: JoinMultiplayerScreen) {
         val list = screen.children()
             .filterIsInstance<ServerSelectionList>()
             .firstOrNull() ?: return
