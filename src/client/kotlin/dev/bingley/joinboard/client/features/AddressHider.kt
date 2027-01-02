@@ -5,14 +5,13 @@ import dev.bingley.joinboard.client.config.data.AddressMaskingConfig
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
+import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.components.CycleButton
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.DirectJoinServerScreen
 import net.minecraft.client.gui.screens.ManageServerScreen
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.Style
 import net.minecraft.resources.Identifier
-import net.minecraft.util.FormattedCharSequence
 
 object AddressHider {
     fun register() {
@@ -42,32 +41,7 @@ object AddressHider {
 
             // Create hidden formatter
             addressBox.addFormatter { text, _ ->
-                if (hidden) {
-                    when (config.maskCharacter) {
-                        AddressMaskingConfig.MaskStyle.Asterisks -> FormattedCharSequence.forward(
-                            "*".repeat(text.length),
-                            Style.EMPTY
-                        )
-
-                        AddressMaskingConfig.MaskStyle.Bullets -> FormattedCharSequence.forward(
-                            "•".repeat(text.length),
-                            Style.EMPTY
-                        )
-
-                        AddressMaskingConfig.MaskStyle.Equals -> FormattedCharSequence.forward(
-                            "=".repeat(text.length),
-                            Style.EMPTY
-                        )
-
-                        AddressMaskingConfig.MaskStyle.Blank -> FormattedCharSequence.forward("", Style.EMPTY)
-                        AddressMaskingConfig.MaskStyle.Obfuscated -> FormattedCharSequence.forward(
-                            "*".repeat(text.length),
-                            Style.EMPTY.withObfuscated(true)
-                        )
-                    }
-                } else {
-                    null
-                }
+                if (hidden) maskAddress(text).visualOrderText else null
             }
 
             // Create the eye icon button
@@ -100,6 +74,19 @@ object AddressHider {
             ScreenMouseEvents.allowMouseClick(screen).register { _, event ->
                 !eyeButton.mouseClicked(event, false)
             }
+        }
+    }
+
+    fun maskAddress(text: String): Component {
+        val config = ConfigManager.config.addressMasking
+
+        return when (config.maskCharacter) {
+            AddressMaskingConfig.MaskStyle.Asterisks -> Component.literal("*".repeat(text.length))
+            AddressMaskingConfig.MaskStyle.Bullets -> Component.literal("•".repeat(text.length))
+            AddressMaskingConfig.MaskStyle.Equals -> Component.literal("=".repeat(text.length))
+            AddressMaskingConfig.MaskStyle.Blank -> Component.empty()
+            AddressMaskingConfig.MaskStyle.Obfuscated -> Component.literal("*".repeat(text.length))
+                .withStyle(ChatFormatting.OBFUSCATED)
         }
     }
 }

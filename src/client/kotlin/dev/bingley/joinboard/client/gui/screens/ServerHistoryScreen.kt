@@ -117,7 +117,7 @@ class ServerHistoryScreen(
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        if (menu.handleClick(event)) return true
+        if (menu.handleClick(event) && ConfigManager.config.features.contextMenus) return true
 
         val clickedEntry = historyList.getChildAt(event.x, event.y).orElse(null)
 

@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.gui.components
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.ServerFolder
 import dev.bingley.joinboard.client.manager.ServerFolderManager
 import net.minecraft.client.Minecraft
@@ -37,8 +38,13 @@ class FolderListEntry(
         a: Float
     ) {
         val textY = contentY + (contentHeight - font.lineHeight) / 2 + 1
+
+        val showCount = ConfigManager.config.serverFolders.showServerCount
+
         val countText = "($serverCount)"
-        val countX = contentRight - font.width(countText) - 2
+        val countWidth = if (showCount) font.width(countText) else 0
+        val countX = contentRight - countWidth - 2
+
         val nameX = contentX + 35
 
         val triangleY = if (folder.collapsed) textY else textY + 1
@@ -62,7 +68,9 @@ class FolderListEntry(
         graphics.text(font, triangle, contentX + 5, triangleY, 0xFFFFFFFF.toInt())
 
         // Server count
-        graphics.text(font, countText, countX, textY, 0xFFAAAAAA.toInt())
+        if (showCount) {
+            graphics.text(font, countText, countX, textY, 0xFFAAAAAA.toInt())
+        }
 
         // Folder name
         val folderName = font.plainSubstrByWidth(folder.name, (countX - nameX - 4).coerceAtLeast(0))

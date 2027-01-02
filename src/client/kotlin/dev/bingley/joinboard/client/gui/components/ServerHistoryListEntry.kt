@@ -3,10 +3,12 @@ package dev.bingley.joinboard.client.gui.components
 import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.data.ServerJoinResult
+import dev.bingley.joinboard.client.features.AddressHider
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.ObjectSelectionList
+import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -125,28 +127,41 @@ class ServerHistoryListEntry(
             Component.translatable("joinboard.history.attempts", entry.attemptCount)
         }
 
-        val availableWidth = width - font.width(attemptText) - 16
-        val addressText = font.plainSubstrByWidth(entry.address, availableWidth)
+        val showCount = ConfigManager.config.serverHistory.showAttemptCount
+        val attemptWidth = if (showCount) font.width(attemptText) else 0
+        val availableWidth = width - attemptWidth - if (showCount) 16 else 8
 
-        val attemptX = contentX + width - font.width(attemptText) - 6
-        val attemptY = contentY + 3
-
-        graphics.text(font, addressText, contentX + 4, attemptY, 0xFFFFFFFF.toInt())
-
-        if (ConfigManager.config.serverHistory.showAttemptCount) {
-
-            graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
+        val config = ConfigManager.config
+        val address = if (config.features.addressMasking && config.addressMasking.hideHistoryAddresses) {
+            AddressHider.maskAddress(entry.address)
+        } else {
+            Component.literal(entry.address)
         }
 
+        val addressText = font.substrByWidth(address, availableWidth)
+        val attemptY = contentY + 3
 
+        graphics.text(
+            font,
+            Language.getInstance().getVisualOrder(addressText),
+            contentX + 4,
+            attemptY,
+            0xFFFFFFFF.toInt()
+        )
 
-        // Tooltip
-        if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()) {
-            val lines = getTooltipLines()
+        if (showCount) {
+            val attemptX = contentX + width - font.width(attemptText) - 6
 
-            graphics.setComponentTooltipForNextFrame(
-                font, lines, mouseX, mouseY
-            )
+            graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
+
+            // Tooltip
+            if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()) {
+                val lines = getTooltipLines()
+
+                graphics.setComponentTooltipForNextFrame(
+                    font, lines, mouseX, mouseY
+                )
+            }
         }
 
         if (entry.persistent && ConfigManager.config.serverHistory.persistentEntryIndicator) {

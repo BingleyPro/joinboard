@@ -47,7 +47,9 @@ object ServerContextMenu {
             }
 
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
-                if (menu.handleClick(event) || !ConfigManager.config.features.contextMenus) return@click false
+                if (menu.handleClick(event)) return@click false
+
+                if (!ConfigManager.config.features.contextMenus) return@click true
 
                 // Ignore other clicks
                 if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -131,93 +133,83 @@ object ServerContextMenu {
             }
         }
 
-        val feature = ConfigManager.config.features.serverFolders
-        if (feature) {
+        return buildList {
+            add(ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
+                pressVanillaButton(screen, "selectServer.edit", input)
+            })
 
-            val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
+            add(ContextMenuItem(favouriteLabel) {
+                server.favourite = !server.favourite
+                ServerMetadataManager.save()
+            })
 
-            val folderItems = orderedFolders.map { folder ->
+            add(
                 ContextMenuItem(
-                    Component.literal(folder.name),
-                    colourSquare = folder.colour,
-                    checked = server.folderId == folder.id,
-                    enabled = server.folderId != folder.id
-                ) {
-                    ServerMetadataManager.setFolder(server.id, folder.id)
-                    refreshEntries(screen)
-                }
-            }
+                Component.translatable("joinboard.menu.set_colour"), items = colourItems +
+                        ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                            server.colour = null
+                            ServerMetadataManager.save()
+                        }
+            ))
 
+            if (ConfigManager.config.features.serverFolders) {
+                val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
 
-            val folderOption = if (server.folderId == null) {
-                ContextMenuItem(Component.translatable("joinboard.menu.create_folder_with_server")) {
-                    minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)) {
+                val folderItems = orderedFolders.map { folder ->
+                    ContextMenuItem(
+                        Component.literal(folder.name),
+                        colourSquare = folder.colour,
+                        checked = server.folderId == folder.id,
+                        enabled = server.folderId != folder.id
+                    ) {
+                        ServerMetadataManager.setFolder(server.id, folder.id)
                         refreshEntries(screen)
-                    })
+                    }
                 }
-            } else {
-                ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
-                    ServerMetadataManager.setFolder(server.id, null)
-                    refreshEntries(screen)
-                }
-            }
 
-            return listOf(
-                ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
-                    pressVanillaButton(screen, "selectServer.edit", input)
-                },
-                ContextMenuItem(favouriteLabel) {
-                    server.favourite = !server.favourite
-                    ServerMetadataManager.save()
-                },
-                ContextMenuItem(
-                    Component.translatable("joinboard.menu.set_colour"), items = colourItems +
-                            ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
-                                server.colour = null
-                                ServerMetadataManager.save()
-                            }
-                ),
-                ContextMenuItem(
+
+                val folderOption = if (server.folderId == null) {
+                    ContextMenuItem(Component.translatable("joinboard.menu.create_folder_with_server")) {
+                        minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)) {
+                            refreshEntries(screen)
+                        })
+                    }
+                } else {
+                    ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
+                        ServerMetadataManager.setFolder(server.id, null)
+                        refreshEntries(screen)
+                    }
+                }
+
+                add(
+                    ContextMenuItem(
                     Component.translatable("joinboard.menu.move_to_folder"),
                     items = folderItems,
                     enabled = folderItems.isNotEmpty()
-                ),
-                folderOption)
-
-        } else {
-
-            return listOf(
-                ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
-                    pressVanillaButton(screen, "selectServer.edit", input)
-                },
-                ContextMenuItem(favouriteLabel) {
-                    server.favourite = !server.favourite
-                    ServerMetadataManager.save()
-                },
-                ContextMenuItem(
-                    Component.translatable("joinboard.menu.set_colour"), items = colourItems +
-                            ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
-                                server.colour = null
-                                ServerMetadataManager.save()
-                            }
                 ))
+                add(folderOption)
+            }
         }
     }
 
     private fun createEmptyMenuItems(screen: JoinMultiplayerScreen): List<ContextMenuItem> {
-        return listOf(
-            ContextMenuItem(Component.translatable("joinboard.menu.create_folder")) {
-                minecraft.gui.setScreen(ManageFolderScreen(screen) {
-                    refreshEntries(screen)
+        return buildList {
+            if (ConfigManager.config.features.serverFolders) {
+                add(ContextMenuItem(Component.translatable("joinboard.menu.create_folder")) {
+                    minecraft.gui.setScreen(ManageFolderScreen(screen) {
+                        refreshEntries(screen)
+                    })
                 })
-            },
-            ContextMenuItem(Component.translatable("selectServer.add")) { input ->
-                pressVanillaButton(screen, "selectServer.add", input)
-            },
-            ContextMenuItem(Component.translatable("selectServer.refresh")) { input ->
-                pressVanillaButton(screen, "selectServer.refresh", input)
             }
-        )
+
+            add(ContextMenuItem(Component.translatable("selectServer.add")) { input ->
+                pressVanillaButton(screen, "selectServer.add", input)
+            })
+
+            add(ContextMenuItem(Component.translatable("selectServer.refresh")) { input ->
+                pressVanillaButton(screen, "selectServer.refresh", input)
+            })
+        }
     }
 
     private fun createFolderMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
