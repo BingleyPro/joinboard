@@ -2,9 +2,9 @@ package dev.bingley.joinboard.client.config.groups
 
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
-import dev.bingley.joinboard.client.config.data.AppearanceConfig
 import dev.bingley.joinboard.client.config.data.ServerHistoryConfig
-import dev.bingley.joinboard.client.data.Colour
+import dev.bingley.joinboard.client.config.dependsOn
+import dev.isxander.yacl3.api.Option
 import dev.isxander.yacl3.api.OptionGroup
 import net.minecraft.network.chat.Component
 
@@ -13,6 +13,9 @@ object ServerHistoryGroup {
         JoinboardConfig::serverHistory,
         "server_history"
     )
+
+    lateinit var maxHistoryEntries: Option<Int>
+        private set
 
     fun create(): OptionGroup {
         val recordHistory = options.booleanOption(
@@ -30,7 +33,7 @@ object ServerHistoryGroup {
             ServerHistoryConfig::recordAbortedAttempts
         )
 
-        val maxHistoryEntries = options.integerSliderOption(
+        maxHistoryEntries = options.integerSliderOption(
             "max_history_entries",
             ServerHistoryConfig::maxHistoryEntries,
             -1, 1000, 1
@@ -56,6 +59,17 @@ object ServerHistoryGroup {
             "persistent_entry_indicator",
             ServerHistoryConfig::persistentEntryIndicator
         )
+
+        val feature = FeaturesGroup.serverHistory
+
+        recordHistory.dependsOn(feature)
+        recordFailedAttempts.dependsOn(feature, recordHistory)
+        recordAbortedAttempts.dependsOn(feature, recordHistory)
+        maxHistoryEntries.dependsOn(feature)
+        maxTooltipEntries.dependsOn(feature)
+        alwaysCombineAttempts.dependsOn(feature)
+        showAttemptCount.dependsOn(feature)
+        persistentEntryIndicator.dependsOn(feature)
 
         return OptionGroup.createBuilder()
             .name(Component.translatable("joinboard.config.group.server_history"))

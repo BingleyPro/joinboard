@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.gui.menu
 
-import dev.bingley.joinboard.client.config.JoinboardConfig
+import dev.bingley.joinboard.client.config.ConfigManager
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.RenderPipelines
@@ -8,9 +8,9 @@ import net.minecraft.resources.Identifier
 
 object ContextMenuRenderer {
     private val ARROW = Identifier.fromNamespaceAndPath("joinboard", "submenu_arrow")
-    
+
     private val config
-        get() = ConfigManager.HANDLER.instance()
+        get() = ConfigManager.config.appearance
 
     fun render(menu: ContextMenu, graphics: GuiGraphicsExtractor, font: Font) {
         if (!menu.isOpen) return
@@ -47,7 +47,10 @@ object ContextMenuRenderer {
 
         // Background
         graphics.fill(
-            menuX + MenuStyle.BORDER_WIDTH, menuY + MenuStyle.BORDER_WIDTH, x2 - MenuStyle.BORDER_WIDTH, y2 - MenuStyle.BORDER_WIDTH,
+            menuX + MenuStyle.BORDER_WIDTH,
+            menuY + MenuStyle.BORDER_WIDTH,
+            x2 - MenuStyle.BORDER_WIDTH,
+            y2 - MenuStyle.BORDER_WIDTH,
             0xF0101010.toInt()
         )
 
@@ -73,16 +76,34 @@ object ContextMenuRenderer {
                 // Draw colour square
                 val padding = 5
 
-                graphics.fill(ix1 + padding, iy1 + padding, ix1 + MenuStyle.ITEM_HEIGHT - padding, iy1 + MenuStyle.ITEM_HEIGHT - padding, 0xFF000000.toInt())
+                graphics.fill(
+                    ix1 + padding,
+                    iy1 + padding,
+                    ix1 + MenuStyle.ITEM_HEIGHT - padding,
+                    iy1 + MenuStyle.ITEM_HEIGHT - padding,
+                    0xFF000000.toInt()
+                )
 
-                graphics.fill(ix1 + (padding + 1), iy1 + (padding + 1), ix1 + MenuStyle.ITEM_HEIGHT - (padding + 1), iy1 + MenuStyle.ITEM_HEIGHT - (padding + 1), item.colourSquare.opaque)
+                graphics.fill(
+                    ix1 + (padding + 1),
+                    iy1 + (padding + 1),
+                    ix1 + MenuStyle.ITEM_HEIGHT - (padding + 1),
+                    iy1 + MenuStyle.ITEM_HEIGHT - (padding + 1),
+                    item.colourSquare.opaque
+                )
 
                 textX1 = textX1 + MenuStyle.ITEM_HEIGHT - padding
             }
 
             val textColour = if (item.enabled) 0xFFFFFFFF.toInt() else 0xFF2A2A2F.toInt()
 
-            graphics.text(font, item.label, textX1 + MenuStyle.HORIZONTAL_PADDING, iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1, textColour)
+            graphics.text(
+                font,
+                item.label,
+                textX1 + MenuStyle.HORIZONTAL_PADDING,
+                iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1,
+                textColour
+            )
 
             if (item.items != null) {
                 // Draw submenu arrow
@@ -97,7 +118,13 @@ object ContextMenuRenderer {
             }
 
             if (item.checked) {
-                graphics.text(font, "✓", ix2 - 12, iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1, 0xFFFFFFFF.toInt())
+                graphics.text(
+                    font,
+                    "✓",
+                    ix2 - 12,
+                    iy1 + (MenuStyle.ITEM_HEIGHT - font.lineHeight) / 2 + 1,
+                    0xFFFFFFFF.toInt()
+                )
             }
         }
     }

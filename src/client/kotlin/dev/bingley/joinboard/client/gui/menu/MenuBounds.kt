@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.gui.menu
 
-data class MenuBounds (
+data class MenuBounds(
     val x: Int,
     val y: Int,
     val width: Int,

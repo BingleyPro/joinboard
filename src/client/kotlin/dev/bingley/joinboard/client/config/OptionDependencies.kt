@@ -2,10 +2,16 @@ package dev.bingley.joinboard.client.config
 
 import dev.isxander.yacl3.api.Option
 
-fun Option<*>.dependsOn(parent: Option<Boolean>) {
-    setAvailable(parent.pendingValue())
+fun Option<*>.dependsOn(vararg parents: Option<Boolean>) {
+    fun updateAvailability() {
+        setAvailable(parents.all { it.pendingValue() })
+    }
+    
+    updateAvailability()
 
-    parent.addEventListener { option, _ ->
-        setAvailable(option.pendingValue())
+    parents.forEach { parent ->
+        parent.addEventListener { _, _ ->
+            updateAvailability()
+        }
     }
 }

@@ -13,8 +13,8 @@ public class ScreenMixin {
     @ModifyArgs(
             method = "extractRenderState",
             at = @At(
-                value = "INVOKE",
-                target = "Lnet/minecraft/client/gui/components/Renderable;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/Renderable;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"
             )
     )
     private void modifyMousePosition(Args args) {

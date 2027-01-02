@@ -16,14 +16,14 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
-import java.util.UUID
+import java.util.*
 
 class ManageFolderScreen(
     private val parent: Screen,
     private val folder: ServerFolder? = null,
     private val serverIds: List<UUID> = emptyList(),
     private val onConfirm: () -> Unit = {}
-): Screen(
+) : Screen(
     Component.translatable(
         if (folder == null) "joinboard.folder.create" else "joinboard.folder.edit"
     )
@@ -111,9 +111,10 @@ class ManageFolderScreen(
     }
 
     private fun createColourMenuItems(): List<ContextMenuItem> {
-        val noneItem = ContextMenuItem(Component.translatable("joinboard.folder.colour.none"), checked = selectedColour == null) {
-            selectColour(null)
-        }
+        val noneItem =
+            ContextMenuItem(Component.translatable("joinboard.folder.colour.none"), checked = selectedColour == null) {
+                selectColour(null)
+            }
 
         val colours = Colour.entries.map { colour ->
             ContextMenuItem(

@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.network.chat.Component
-import java.util.UUID
+import java.util.*
 
 object ServerContextMenu {
     private val menu = ContextMenu()
@@ -58,20 +58,26 @@ object ServerContextMenu {
 
                 if (!serverList.isMouseOver(event.x, event.y)) return@click true
 
-                val clickedEntry = serverList.getChildAt(event.x, event.y).orElse(null)
-
-                when (clickedEntry) {
+                when (val clickedEntry = serverList.getChildAt(event.x, event.y).orElse(null)) {
                     is ServerSelectionList.OnlineServerEntry -> {
                         val extension = clickedEntry.serverData as ServerDataExtension
 
-                        menu.open(event.x.toInt(), event.y.toInt(), createServerMenuItems(extension.`joinboard$getId`(), screen))
+                        menu.open(
+                            event.x.toInt(),
+                            event.y.toInt(),
+                            createServerMenuItems(extension.`joinboard$getId`(), screen)
+                        )
 
                         serverList.selected = clickedEntry
                         return@click false
                     }
 
                     is FolderListEntry -> {
-                        menu.open(event.x.toInt(), event.y.toInt(), createFolderMenuItems(clickedEntry.folder.id, screen))
+                        menu.open(
+                            event.x.toInt(),
+                            event.y.toInt(),
+                            createFolderMenuItems(clickedEntry.folder.id, screen)
+                        )
 
                         serverList.selected = clickedEntry
                         return@click false
@@ -114,7 +120,8 @@ object ServerContextMenu {
     private fun createServerMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         val server = ServerMetadataManager.getOrCreateMetadata(id)
 
-        val favouriteLabel = Component.translatable(if (server.favourite) "joinboard.menu.unfavourite" else "joinboard.menu.favourite")
+        val favouriteLabel =
+            Component.translatable(if (server.favourite) "joinboard.menu.unfavourite" else "joinboard.menu.favourite")
 
         val colourItems = Colour.entries.map { colour ->
             ContextMenuItem(colour.displayName, colourSquare = colour, checked = server.colour == colour) {
@@ -126,7 +133,12 @@ object ServerContextMenu {
         val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
 
         val folderItems = orderedFolders.map { folder ->
-            ContextMenuItem(Component.literal(folder.name), colourSquare = folder.colour, checked = server.folderId == folder.id, enabled = server.folderId != folder.id) {
+            ContextMenuItem(
+                Component.literal(folder.name),
+                colourSquare = folder.colour,
+                checked = server.folderId == folder.id,
+                enabled = server.folderId != folder.id
+            ) {
                 ServerMetadataManager.setFolder(server.id, folder.id)
                 refreshEntries(screen)
             }
@@ -155,12 +167,16 @@ object ServerContextMenu {
             },
             ContextMenuItem(
                 Component.translatable("joinboard.menu.set_colour"), items = colourItems +
-                    ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
-                        server.colour = null
-                        ServerMetadataManager.save()
-                    }
-                ),
-            ContextMenuItem(Component.translatable("joinboard.menu.move_to_folder"), items = folderItems, enabled = folderItems.isNotEmpty()),
+                        ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                            server.colour = null
+                            ServerMetadataManager.save()
+                        }
+            ),
+            ContextMenuItem(
+                Component.translatable("joinboard.menu.move_to_folder"),
+                items = folderItems,
+                enabled = folderItems.isNotEmpty()
+            ),
             folderOption)
     }
 
@@ -183,7 +199,8 @@ object ServerContextMenu {
     private fun createFolderMenuItems(id: UUID, screen: JoinMultiplayerScreen): List<ContextMenuItem> {
         val folder = ServerFolderManager.getFolder(id) ?: return listOf()
 
-        val collapseLabel = Component.translatable(if (folder.collapsed) "joinboard.menu.expand" else "joinboard.menu.collapse")
+        val collapseLabel =
+            Component.translatable(if (folder.collapsed) "joinboard.menu.expand" else "joinboard.menu.collapse")
 
         val colourItems = Colour.entries.map { colour ->
             ContextMenuItem(colour.displayName, colourSquare = colour, checked = folder.colour == colour) {

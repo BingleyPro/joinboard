@@ -9,8 +9,7 @@ import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.Collections
-import java.util.UUID
+import java.util.*
 
 object ServerOrderManager {
     private var order = mutableListOf<UUID>()
@@ -51,7 +50,8 @@ object ServerOrderManager {
                 return
             }
 
-            val loaded: MutableList<UUID>? = gson.fromJson(json,
+            val loaded: MutableList<UUID>? = gson.fromJson(
+                json,
                 listType
             )
             order = loaded ?: return
@@ -162,7 +162,7 @@ object ServerOrderManager {
     private fun moveBy(id: UUID, offset: Int) {
         val siblings = getSiblings(id)
         val index = siblings.indexOf(id)
-        if (index == -1 ) return
+        if (index == -1) return
 
         val target = siblings.getOrNull(index + offset) ?: return
 

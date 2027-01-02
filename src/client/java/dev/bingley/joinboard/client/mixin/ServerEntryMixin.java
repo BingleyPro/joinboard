@@ -1,7 +1,7 @@
 package dev.bingley.joinboard.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.bingley.joinboard.client.config.JoinboardConfig;
+import dev.bingley.joinboard.client.config.ConfigManager;
 import dev.bingley.joinboard.client.data.ServerMetadata;
 import dev.bingley.joinboard.client.extension.ServerDataExtension;
 import dev.bingley.joinboard.client.features.ServerContextMenu;
@@ -39,7 +39,7 @@ public class ServerEntryMixin {
 
     @Inject(method = "extractContent", at = @At("RETURN"))
     private void newExtractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
-        var config = ConfigManager.INSTANCE.getHANDLER().instance();
+        var config = ConfigManager.INSTANCE.getConfig().getServerCustomisation();
 
         ServerSelectionList.OnlineServerEntry serverEntry = (ServerSelectionList.OnlineServerEntry) (Object) this;
 
@@ -82,8 +82,8 @@ public class ServerEntryMixin {
     @ModifyExpressionValue(
             method = {"extractContent", "mouseClicked", "keyPressed"},
             at = @At(
-                value = "INVOKE",
-                target = "Ljava/util/List;indexOf(Ljava/lang/Object;)I"
+                    value = "INVOKE",
+                    target = "Ljava/util/List;indexOf(Ljava/lang/Object;)I"
             )
     )
     private int joinboard$getSiblingIndex(int original) {

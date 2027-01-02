@@ -3,8 +3,7 @@ package dev.bingley.joinboard.client.config.groups
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.config.data.AddressMaskingConfig
-import dev.bingley.joinboard.client.config.data.AppearanceConfig
-import dev.bingley.joinboard.client.data.Colour
+import dev.bingley.joinboard.client.config.dependsOn
 import dev.isxander.yacl3.api.OptionGroup
 import net.minecraft.network.chat.Component
 
@@ -40,6 +39,14 @@ object AddressMaskingGroup {
             AddressMaskingConfig::maskCharacter,
             AddressMaskingConfig.MaskStyle::class.java
         )
+
+        val feature = FeaturesGroup.addressMasking
+
+        hideServerAddresses.dependsOn(feature)
+        hideDirectConnectAddresses.dependsOn((feature))
+        hideHistoryAddresses.dependsOn(feature)
+        allowHiddenEditing.dependsOn(feature)
+        maskCharacter.dependsOn((feature))
 
         return OptionGroup.createBuilder()
             .name(Component.translatable("joinboard.config.group.address_masking"))

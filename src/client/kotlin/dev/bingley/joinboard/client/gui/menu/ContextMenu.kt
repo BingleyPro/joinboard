@@ -115,7 +115,12 @@ class ContextMenu {
         return event.button() != InputConstants.MOUSE_BUTTON_RIGHT
     }
 
-    private fun getItemAt(mouseX: Int, mouseY: Int, bounds: MenuBounds = this.bounds, items: List<ContextMenuItem> = this.items): ContextMenuItem? {
+    private fun getItemAt(
+        mouseX: Int,
+        mouseY: Int,
+        bounds: MenuBounds = this.bounds,
+        items: List<ContextMenuItem> = this.items
+    ): ContextMenuItem? {
         if (!bounds.contains(mouseX, mouseY)) return null
 
         return items.getOrNull(((mouseY - (bounds.y + MenuStyle.BORDER_WIDTH)) / MenuStyle.ITEM_HEIGHT))

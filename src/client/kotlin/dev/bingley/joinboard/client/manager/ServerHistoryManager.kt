@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import dev.bingley.joinboard.client.config.ConfigManager
-import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.data.ServerJoinResult
 import net.fabricmc.loader.api.FabricLoader
@@ -56,7 +55,11 @@ object ServerHistoryManager {
 
         // Create backup
         if (Files.exists(filePath)) {
-            Files.copy(filePath, filePath.resolveSibling("${filePath.fileName}.bak"), StandardCopyOption.REPLACE_EXISTING)
+            Files.copy(
+                filePath,
+                filePath.resolveSibling("${filePath.fileName}.bak"),
+                StandardCopyOption.REPLACE_EXISTING
+            )
         }
 
         Files.move(tempPath, filePath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -65,7 +68,7 @@ object ServerHistoryManager {
     fun recordAttempt(address: String, result: ServerJoinResult) {
         val config = ConfigManager.config.serverHistory
 
-        if  (!config.record || config.maxHistoryEntries == 0) return
+        if (!config.record || config.maxHistoryEntries == 0) return
 
         if ((!config.recordFailedAttempts && result == ServerJoinResult.FAIL) || (!config.recordAbortedAttempts && result == ServerJoinResult.ABORTED)) return
 

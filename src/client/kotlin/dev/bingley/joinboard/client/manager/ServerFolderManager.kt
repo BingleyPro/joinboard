@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.UUID
+import java.util.*
 
 object ServerFolderManager {
     private var serverFolders = linkedMapOf<UUID, ServerFolder>()

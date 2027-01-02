@@ -1,11 +1,11 @@
 package dev.bingley.joinboard.client.manager
 
-import dev.bingley.joinboard.client.data.ServerMetadata
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import dev.bingley.joinboard.client.data.LegacyServerMetadata
+import dev.bingley.joinboard.client.data.ServerMetadata
 import dev.bingley.joinboard.client.extension.ServerDataExtension
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.multiplayer.ServerList
@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.UUID
+import java.util.*
 
 object ServerMetadataManager {
     private var metadata = mutableMapOf<UUID, ServerMetadata>()
@@ -46,60 +46,60 @@ object ServerMetadataManager {
             return
         }
 
-            try {
-                val data = Files.readString(filePath)
-                val element = JsonParser.parseString(data)
+        try {
+            val data = Files.readString(filePath)
+            val element = JsonParser.parseString(data)
 
-                if (!element.isJsonObject) {
-                    LOGGER.warn("Invalid server metadata format.")
-                    return
-                }
-
-                val json = element.asJsonObject
-
-                if (json.isEmpty) {
-                    metadata.clear()
-                    legacyMetadata.clear()
-                    state = MetadataState.READY
-                    return
-                }
-
-                val isLegacy = json.entrySet().all { [_, value] ->
-                    value.isJsonObject && value.asJsonObject.has("address")
-                }
-
-                val isCurrent = json.entrySet().all { [_, value] ->
-                    value.isJsonObject && value.asJsonObject.has("id")
-                }
-
-                when {
-                    isLegacy && !isCurrent -> {
-                        val loaded: MutableMap<String, LegacyServerMetadata>? = gson.fromJson(data, legacyMapType)
-                        legacyMetadata = loaded ?: return
-                        state = MetadataState.MIGRATION_PENDING
-                    }
-
-                    isCurrent && !isLegacy -> {
-                        val loaded: MutableMap<UUID, ServerMetadata>? = gson.fromJson(data, mapType)
-                        metadata = loaded ?: return
-                        state = MetadataState.READY
-                    }
-
-                    else -> {
-                        LOGGER.warn("Unrecognised server metadata format.")
-                        return
-                    }
-                }
-            } catch (e: JsonSyntaxException) {
-                LOGGER.warn("Failed to load metadata from JSON.", e)
-                return
-            } catch (e: IOException) {
-                LOGGER.warn("Failed to read server metadata.", e)
-                return
-            } catch (e: IllegalArgumentException) {
-                LOGGER.warn("Invalid UUID conversion.", e)
+            if (!element.isJsonObject) {
+                LOGGER.warn("Invalid server metadata format.")
                 return
             }
+
+            val json = element.asJsonObject
+
+            if (json.isEmpty) {
+                metadata.clear()
+                legacyMetadata.clear()
+                state = MetadataState.READY
+                return
+            }
+
+            val isLegacy = json.entrySet().all { [_, value] ->
+                value.isJsonObject && value.asJsonObject.has("address")
+            }
+
+            val isCurrent = json.entrySet().all { [_, value] ->
+                value.isJsonObject && value.asJsonObject.has("id")
+            }
+
+            when {
+                isLegacy && !isCurrent -> {
+                    val loaded: MutableMap<String, LegacyServerMetadata>? = gson.fromJson(data, legacyMapType)
+                    legacyMetadata = loaded ?: return
+                    state = MetadataState.MIGRATION_PENDING
+                }
+
+                isCurrent && !isLegacy -> {
+                    val loaded: MutableMap<UUID, ServerMetadata>? = gson.fromJson(data, mapType)
+                    metadata = loaded ?: return
+                    state = MetadataState.READY
+                }
+
+                else -> {
+                    LOGGER.warn("Unrecognised server metadata format.")
+                    return
+                }
+            }
+        } catch (e: JsonSyntaxException) {
+            LOGGER.warn("Failed to load metadata from JSON.", e)
+            return
+        } catch (e: IOException) {
+            LOGGER.warn("Failed to read server metadata.", e)
+            return
+        } catch (e: IllegalArgumentException) {
+            LOGGER.warn("Invalid UUID conversion.", e)
+            return
+        }
     }
 
     fun save(): Boolean {

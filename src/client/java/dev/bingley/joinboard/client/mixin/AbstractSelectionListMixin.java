@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.mixin;
 
-import dev.bingley.joinboard.client.config.JoinboardConfig;
+import dev.bingley.joinboard.client.config.ConfigManager;
 import dev.bingley.joinboard.client.data.ServerMetadata;
 import dev.bingley.joinboard.client.extension.ServerDataExtension;
 import dev.bingley.joinboard.client.manager.ServerMetadataManager;
@@ -29,7 +29,7 @@ public class AbstractSelectionListMixin {
             return original;
         }
 
-        var config = ConfigManager.INSTANCE.getHANDLER().instance();
+        var config = ConfigManager.INSTANCE.getConfig().getServerCustomisation();
 
         var extension = (ServerDataExtension) ((ServerSelectionList.OnlineServerEntry) selected).getServerData();
 

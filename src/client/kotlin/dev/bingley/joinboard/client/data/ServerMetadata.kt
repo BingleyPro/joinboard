@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.data
 
-import java.util.UUID
+import java.util.*
 
 data class ServerMetadata(
     val id: UUID,

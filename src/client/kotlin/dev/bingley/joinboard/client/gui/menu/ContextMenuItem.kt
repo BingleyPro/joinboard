@@ -4,7 +4,7 @@ import dev.bingley.joinboard.client.data.Colour
 import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.network.chat.Component
 
-data class ContextMenuItem (
+data class ContextMenuItem(
     val label: Component,
     var enabled: Boolean = true,
     val checked: Boolean = false,

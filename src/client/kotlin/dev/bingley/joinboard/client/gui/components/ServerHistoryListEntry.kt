@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.gui.components
 
-import dev.bingley.joinboard.client.config.JoinboardConfig
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.data.ServerJoinResult
 import net.minecraft.ChatFormatting
@@ -38,26 +38,42 @@ class ServerHistoryListEntry(
     }
 
     private fun getTooltipLines(): List<Component> {
-        val config = ConfigManager.HANDLER.instance()
+        val config = ConfigManager.config.serverHistory
 
         val attemptGroups =
-            getAttemptGroups(config.combineJoinAttemptTooltips && (entry.attemptCount > config.maxTooltipAttemptLength || config.alwaysCombineTooltipAttempts))
+            getAttemptGroups(entry.attemptCount > config.maxTooltipEntries || config.alwaysCombineAttempts)
 
         val lines = attemptGroups
-            .take(config.maxTooltipAttemptLength)
+            .take(config.maxTooltipEntries)
             .map { [timestamp, result, count] ->
                 val elapsed = (System.currentTimeMillis() - timestamp).milliseconds
 
                 val multiplier = if (count > 1) " (x$count)" else ""
 
                 val text = when {
-                    (elapsed.inWholeDays > 1) -> Component.translatable("joinboard.history.days_ago", elapsed.inWholeDays)
+                    (elapsed.inWholeDays > 1) -> Component.translatable(
+                        "joinboard.history.days_ago",
+                        elapsed.inWholeDays
+                    )
+
                     (elapsed.inWholeDays == 1L) -> Component.translatable("joinboard.history.day_ago", 1)
-                    (elapsed.inWholeHours > 1) -> Component.translatable("joinboard.history.hours_ago", elapsed.inWholeHours)
+                    (elapsed.inWholeHours > 1) -> Component.translatable(
+                        "joinboard.history.hours_ago",
+                        elapsed.inWholeHours
+                    )
+
                     (elapsed.inWholeHours == 1L) -> Component.translatable("joinboard.history.hour_ago", 1)
-                    (elapsed.inWholeMinutes > 1) -> Component.translatable("joinboard.history.minutes_ago", elapsed.inWholeMinutes)
+                    (elapsed.inWholeMinutes > 1) -> Component.translatable(
+                        "joinboard.history.minutes_ago",
+                        elapsed.inWholeMinutes
+                    )
+
                     (elapsed.inWholeMinutes == 1L) -> Component.translatable("joinboard.history.minute_ago", 1)
-                    (elapsed.inWholeSeconds > 10) -> Component.translatable("joinboard.history.seconds_ago", elapsed.inWholeSeconds)
+                    (elapsed.inWholeSeconds > 10) -> Component.translatable(
+                        "joinboard.history.seconds_ago",
+                        elapsed.inWholeSeconds
+                    )
+
                     else -> Component.translatable("joinboard.history.just_now")
                 }
 
@@ -83,7 +99,7 @@ class ServerHistoryListEntry(
             }
             .toMutableList()
 
-        val extraCount = attemptGroups.drop(config.maxTooltipAttemptLength).sumOf { it.count }
+        val extraCount = attemptGroups.drop(config.maxTooltipEntries).sumOf { it.count }
 
         if (extraCount > 1) {
             lines.add(
@@ -120,7 +136,7 @@ class ServerHistoryListEntry(
         graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
 
         // Tooltip
-        if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()){
+        if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()) {
             val lines = getTooltipLines()
 
             graphics.setComponentTooltipForNextFrame(

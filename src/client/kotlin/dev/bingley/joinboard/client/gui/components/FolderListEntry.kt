@@ -47,11 +47,13 @@ class FolderListEntry(
         folder.colour?.let { colour ->
             val background = (colour.opaque and 0x00FFFFFF) or 0x40000000
 
-            graphics.fill(contentX - 1,
+            graphics.fill(
+                contentX - 1,
                 contentY - 1,
                 contentRight + 1,
                 contentBottom + 1,
-                background)
+                background
+            )
         }
 
         // Expand/collapse triangle

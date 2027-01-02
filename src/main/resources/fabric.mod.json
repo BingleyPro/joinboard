@@ -1,47 +1,47 @@
 {
-	"schemaVersion": 1,
-	"id": "joinboard",
-	"version": "${version}",
-	"name": "Joinboard",
-	"description": "A client-side Fabric mod that enhances Minecraft's multiplayer experience with server history, address privacy, favourites, colour coding and context menus.",
-	"authors": [
-		"Bingley"
-	],
-	"contact": {
-		"homepage": "https://bingley.dev",
-		"sources": "https://github.com/BingleyPro/joinboard",
-		"issues": "https://github.com/BingleyPro/joinboard/issues"
-	},
-	"license": "MPL-2.0",
-	"icon": "assets/joinboard/icon.png",
-	"environment": "client",
-	"entrypoints": {
-		"client": [
-			{
-				"value": "dev.bingley.joinboard.client.JoinboardClient",
-				"adapter": "kotlin"
-			}
-		],
-		"modmenu": [
-			{
-			"value": "dev.bingley.joinboard.client.integration.ModMenuIntegration",
-			"adapter": "kotlin"
-			}
-		]
-	},
-	"mixins": [
-		"joinboard.mixins.json",
-		{
-			"config": "joinboard.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*",
-		"fabric-language-kotlin": "*",
-		"yet_another_config_lib_v3": ">=3.9.7+26.3-fabric"
-	}
+  "schemaVersion": 1,
+  "id": "joinboard",
+  "version": "${version}",
+  "name": "Joinboard",
+  "description": "A client-side Fabric mod that enhances Minecraft's multiplayer experience with server history, address privacy, favourites, colour coding and context menus.",
+  "authors": [
+    "Bingley"
+  ],
+  "contact": {
+    "homepage": "https://bingley.dev",
+    "sources": "https://github.com/BingleyPro/joinboard",
+    "issues": "https://github.com/BingleyPro/joinboard/issues"
+  },
+  "license": "MPL-2.0",
+  "icon": "assets/joinboard/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      {
+        "value": "dev.bingley.joinboard.client.JoinboardClient",
+        "adapter": "kotlin"
+      }
+    ],
+    "modmenu": [
+      {
+        "value": "dev.bingley.joinboard.client.integration.ModMenuIntegration",
+        "adapter": "kotlin"
+      }
+    ]
+  },
+  "mixins": [
+    "joinboard.mixins.json",
+    {
+      "config": "joinboard.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "yet_another_config_lib_v3": ">=3.9.7+26.3-fabric"
+  }
 }

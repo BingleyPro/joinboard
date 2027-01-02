@@ -76,9 +76,21 @@ class ServerHistoryScreen(
         graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFFF.toInt())
 
         if (historyList.children().isEmpty()) {
-            graphics.centeredText(font, Component.translatable("joinboard.history.empty"), width / 2, height / 2 - 10, 0xFFFFFFFF.toInt())
+            graphics.centeredText(
+                font,
+                Component.translatable("joinboard.history.empty"),
+                width / 2,
+                height / 2 - 10,
+                0xFFFFFFFF.toInt()
+            )
 
-            graphics.centeredText(font, Component.translatable("joinboard.history.empty.description"), width / 2, height / 2 + 4, 0xFFAAAAAA.toInt())
+            graphics.centeredText(
+                font,
+                Component.translatable("joinboard.history.empty.description"),
+                width / 2,
+                height / 2 + 4,
+                0xFFAAAAAA.toInt()
+            )
         }
 
         // Context menu
@@ -93,7 +105,14 @@ class ServerHistoryScreen(
     fun joinServer(entry: ServerHistoryEntry) {
         ServerHistory.beginAttempt(entry.address)
 
-        ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(entry.address), ServerData("", entry.address, ServerData.Type.OTHER), false, null)
+        ConnectScreen.startConnecting(
+            this,
+            minecraft,
+            ServerAddress.parseString(entry.address),
+            ServerData("", entry.address, ServerData.Type.OTHER),
+            false,
+            null
+        )
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -103,16 +122,14 @@ class ServerHistoryScreen(
 
         if (clickedEntry is ServerHistoryListEntry) {
             when (event.button()) {
-                InputConstants.MOUSE_BUTTON_LEFT ->
-                {
+                InputConstants.MOUSE_BUTTON_LEFT -> {
                     if (doubleClick) {
                         joinServer(clickedEntry.entry)
                         return true
                     }
                 }
 
-                InputConstants.MOUSE_BUTTON_RIGHT ->
-                {
+                InputConstants.MOUSE_BUTTON_RIGHT -> {
                     historyList.selected = clickedEntry
 
                     // Open context menu
@@ -222,14 +239,15 @@ class ServerHistoryScreen(
 
     private fun clearConfirmation() {
         minecraft.gui.setScreen(
-            ConfirmScreen( { confirmed ->
-                minecraft.gui.setScreen(this)
+            ConfirmScreen(
+                { confirmed ->
+                    minecraft.gui.setScreen(this)
 
-                if (confirmed) {
-                    ServerHistoryManager.clear()
-                    historyList.refresh()
-                }
-            },
+                    if (confirmed) {
+                        ServerHistoryManager.clear()
+                        historyList.refresh()
+                    }
+                },
                 Component.translatable("joinboard.history.clear"),
                 Component.translatable("joinboard.history.clear.description")
             )

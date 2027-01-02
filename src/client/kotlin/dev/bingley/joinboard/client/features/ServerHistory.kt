@@ -44,6 +44,7 @@ object ServerHistory {
                         }
                     }
                 }
+
                 is DisconnectedScreen -> completeAttempt(ServerJoinResult.FAIL)
             }
         }
@@ -74,8 +75,10 @@ object ServerHistory {
                 Screens.getWidgets(screen).add(historyButton)
 
                 historyButton.setTooltip(
-                    Tooltip.create(Component.translatable("joinboard.history.tooltip")
-                ))
+                    Tooltip.create(
+                        Component.translatable("joinboard.history.tooltip")
+                    )
+                )
             }
 
             historyButton.setPosition(

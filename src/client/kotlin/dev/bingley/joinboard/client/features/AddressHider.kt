@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.features
 
-import dev.bingley.joinboard.client.config.JoinboardConfig
+import dev.bingley.joinboard.client.config.ConfigManager
+import dev.bingley.joinboard.client.config.data.AddressMaskingConfig
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
@@ -25,11 +26,11 @@ object AddressHider {
 
             if (addressBox == null) return@register
 
-            val config = ConfigManager.HANDLER.instance()
+            val config = ConfigManager.config.addressMasking
 
             var hidden = if (config.hideServerAddresses && screen is ManageServerScreen) {
                 true
-            } else if (config.hideDirectConnect && screen is DirectJoinServerScreen) {
+            } else if (config.hideDirectConnectAddresses && screen is DirectJoinServerScreen) {
                 true
             } else {
                 false
@@ -41,11 +42,26 @@ object AddressHider {
             addressBox.addFormatter { text, _ ->
                 if (hidden) {
                     when (config.maskCharacter) {
-                        JoinboardConfig.MaskStyle.Asterisks -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY)
-                        JoinboardConfig.MaskStyle.Bullets -> FormattedCharSequence.forward("•".repeat(text.length), Style.EMPTY)
-                        JoinboardConfig.MaskStyle.Equals -> FormattedCharSequence.forward("=".repeat(text.length), Style.EMPTY)
-                        JoinboardConfig.MaskStyle.Blank -> FormattedCharSequence.forward("", Style.EMPTY)
-                        JoinboardConfig.MaskStyle.Obfuscated -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY.withObfuscated(true))
+                        AddressMaskingConfig.MaskStyle.Asterisks -> FormattedCharSequence.forward(
+                            "*".repeat(text.length),
+                            Style.EMPTY
+                        )
+
+                        AddressMaskingConfig.MaskStyle.Bullets -> FormattedCharSequence.forward(
+                            "•".repeat(text.length),
+                            Style.EMPTY
+                        )
+
+                        AddressMaskingConfig.MaskStyle.Equals -> FormattedCharSequence.forward(
+                            "=".repeat(text.length),
+                            Style.EMPTY
+                        )
+
+                        AddressMaskingConfig.MaskStyle.Blank -> FormattedCharSequence.forward("", Style.EMPTY)
+                        AddressMaskingConfig.MaskStyle.Obfuscated -> FormattedCharSequence.forward(
+                            "*".repeat(text.length),
+                            Style.EMPTY.withObfuscated(true)
+                        )
                     }
                 } else {
                     null
@@ -62,8 +78,8 @@ object AddressHider {
 
             val eyeButton = CycleButton.onOffBuilder(hidden)
                 .withSprite { _, value ->
-                if (value) eyeIconDisabled else eyeIconEnabled
-            }
+                    if (value) eyeIconDisabled else eyeIconEnabled
+                }
                 .displayState(CycleButton.DisplayState.HIDE)
                 .create(iconX, iconY, iconSize, iconSize, Component.literal("")) { _, value ->
                     hidden = value

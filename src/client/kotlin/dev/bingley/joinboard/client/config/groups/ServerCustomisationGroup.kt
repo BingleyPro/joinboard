@@ -2,9 +2,7 @@ package dev.bingley.joinboard.client.config.groups
 
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
-import dev.bingley.joinboard.client.config.data.AppearanceConfig
 import dev.bingley.joinboard.client.config.data.ServerCustomisationConfig
-import dev.bingley.joinboard.client.data.Colour
 import dev.isxander.yacl3.api.OptionGroup
 import net.minecraft.network.chat.Component
 

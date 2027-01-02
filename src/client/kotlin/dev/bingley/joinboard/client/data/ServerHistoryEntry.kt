@@ -1,6 +1,6 @@
 package dev.bingley.joinboard.client.data
 
-data class ServerHistoryEntry (
+data class ServerHistoryEntry(
     val address: String,
     var lastAttempt: Long,
     var persistent: Boolean = false,
