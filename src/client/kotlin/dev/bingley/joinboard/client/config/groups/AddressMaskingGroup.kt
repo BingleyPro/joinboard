@@ -46,7 +46,7 @@ object AddressMaskingGroup {
         hideDirectConnectAddresses.dependsOn((feature))
         hideHistoryAddresses.dependsOn(feature)
         allowHiddenEditing.dependsOn(feature)
-        maskCharacter.dependsOn((feature))
+        maskCharacter.dependsOn(feature)
 
         return OptionGroup.createBuilder()
             .name(Component.translatable("joinboard.config.group.address_masking"))

@@ -66,6 +66,8 @@ object ServerHistoryManager {
     }
 
     fun recordAttempt(address: String, result: ServerJoinResult) {
+        if (!ConfigManager.config.features.serverHistory) return
+
         val config = ConfigManager.config.serverHistory
 
         if (!config.record || config.maxHistoryEntries == 0) return

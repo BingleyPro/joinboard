@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.features
 
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.ServerJoinResult
 import dev.bingley.joinboard.client.gui.screens.ServerHistoryScreen
 import dev.bingley.joinboard.client.manager.ServerHistoryManager
@@ -51,6 +52,7 @@ object ServerHistory {
 
         ScreenEvents.AFTER_INIT.register { minecraft, screen, _, _ ->
             if (screen !is JoinMultiplayerScreen) return@register
+            if (!ConfigManager.config.features.serverHistory) return@register
 
             val editButton = screen.children()
                 .filterIsInstance<Button>()

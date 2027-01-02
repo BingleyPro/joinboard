@@ -39,6 +39,10 @@ public class ServerEntryMixin {
 
     @Inject(method = "extractContent", at = @At("RETURN"))
     private void newExtractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+        if (!ConfigManager.INSTANCE.getConfig().getFeatures().getServerFolders()) {
+            return;
+        }
+
         var config = ConfigManager.INSTANCE.getConfig().getServerCustomisation();
 
         ServerSelectionList.OnlineServerEntry serverEntry = (ServerSelectionList.OnlineServerEntry) (Object) this;

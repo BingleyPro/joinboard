@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.gui.screens
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.ServerHistoryEntry
 import dev.bingley.joinboard.client.features.ServerHistory
 import dev.bingley.joinboard.client.gui.components.ServerHistoryList
@@ -94,7 +95,7 @@ class ServerHistoryScreen(
         }
 
         // Context menu
-        if (!menu.isOpen) return
+        if (!menu.isOpen || !ConfigManager.config.features.contextMenus) return
 
         menu.updatePosition(this.width, this.height)
         menu.updateHover(mouseX, mouseY, this.width, this.height)

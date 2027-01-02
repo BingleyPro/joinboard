@@ -19,6 +19,8 @@ object AddressHider {
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (screen !is ManageServerScreen && screen !is DirectJoinServerScreen) return@register
 
+            if (!ConfigManager.config.features.addressMasking) return@register
+
             // Get the IP address box
             val addressBox = screen.children().filterIsInstance<EditBox>().firstOrNull {
                 it.message == Component.translatable("manageServer.enterIp")

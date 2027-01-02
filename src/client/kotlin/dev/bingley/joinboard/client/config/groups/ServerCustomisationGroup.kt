@@ -3,6 +3,7 @@ package dev.bingley.joinboard.client.config.groups
 import dev.bingley.joinboard.client.config.ConfigOptions
 import dev.bingley.joinboard.client.config.JoinboardConfig
 import dev.bingley.joinboard.client.config.data.ServerCustomisationConfig
+import dev.bingley.joinboard.client.config.dependsOn
 import dev.isxander.yacl3.api.OptionGroup
 import net.minecraft.network.chat.Component
 
@@ -28,6 +29,8 @@ object ServerCustomisationGroup {
             ServerCustomisationConfig::colourStripWidth,
             1, 8, 1
         )
+
+        colourStripWidth.dependsOn(showColourStrips)
 
         return OptionGroup.createBuilder()
             .name(Component.translatable("joinboard.config.group.server_customisation"))

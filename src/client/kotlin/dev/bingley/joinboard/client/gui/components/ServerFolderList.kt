@@ -1,5 +1,6 @@
 package dev.bingley.joinboard.client.gui.components
 
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.extension.ServerDataExtension
 import dev.bingley.joinboard.client.manager.ServerFolderManager
 import dev.bingley.joinboard.client.manager.ServerMetadataManager
@@ -8,6 +9,8 @@ import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList
 
 object ServerFolderList {
     fun groupEntries(entries: MutableList<ServerSelectionList.Entry>, refresh: () -> Unit) {
+        if (!ConfigManager.config.features.serverFolders) return
+        
         val folders = ServerFolderManager.getFolders()
         val servers = entries.filterIsInstance<ServerSelectionList.OnlineServerEntry>()
 

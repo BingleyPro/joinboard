@@ -1,6 +1,7 @@
 package dev.bingley.joinboard.client.features
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.bingley.joinboard.client.config.ConfigManager
 import dev.bingley.joinboard.client.data.Colour
 import dev.bingley.joinboard.client.extension.ServerDataExtension
 import dev.bingley.joinboard.client.gui.components.FolderListEntry
@@ -46,7 +47,7 @@ object ServerContextMenu {
             }
 
             ScreenMouseEvents.allowMouseClick(screen).register click@{ _, event ->
-                if (menu.handleClick(event)) return@click false
+                if (menu.handleClick(event) || !ConfigManager.config.features.contextMenus) return@click false
 
                 // Ignore other clicks
                 if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -130,54 +131,77 @@ object ServerContextMenu {
             }
         }
 
-        val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
+        val feature = ConfigManager.config.features.serverFolders
+        if (feature) {
 
-        val folderItems = orderedFolders.map { folder ->
-            ContextMenuItem(
-                Component.literal(folder.name),
-                colourSquare = folder.colour,
-                checked = server.folderId == folder.id,
-                enabled = server.folderId != folder.id
-            ) {
-                ServerMetadataManager.setFolder(server.id, folder.id)
-                refreshEntries(screen)
-            }
-        }
+            val orderedFolders = ServerOrderManager.getOrder().mapNotNull { ServerFolderManager.getFolder(it) }
 
-        val folderOption = if (server.folderId == null) {
-            ContextMenuItem(Component.translatable("joinboard.menu.create_folder_with_server")) {
-                minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)) {
+            val folderItems = orderedFolders.map { folder ->
+                ContextMenuItem(
+                    Component.literal(folder.name),
+                    colourSquare = folder.colour,
+                    checked = server.folderId == folder.id,
+                    enabled = server.folderId != folder.id
+                ) {
+                    ServerMetadataManager.setFolder(server.id, folder.id)
                     refreshEntries(screen)
-                })
+                }
             }
-        } else {
-            ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
-                ServerMetadataManager.setFolder(server.id, null)
-                refreshEntries(screen)
-            }
-        }
 
-        return listOf(
-            ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
-                pressVanillaButton(screen, "selectServer.edit", input)
-            },
-            ContextMenuItem(favouriteLabel) {
-                server.favourite = !server.favourite
-                ServerMetadataManager.save()
-            },
-            ContextMenuItem(
-                Component.translatable("joinboard.menu.set_colour"), items = colourItems +
-                        ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
-                            server.colour = null
-                            ServerMetadataManager.save()
-                        }
-            ),
-            ContextMenuItem(
-                Component.translatable("joinboard.menu.move_to_folder"),
-                items = folderItems,
-                enabled = folderItems.isNotEmpty()
-            ),
-            folderOption)
+
+            val folderOption = if (server.folderId == null) {
+                ContextMenuItem(Component.translatable("joinboard.menu.create_folder_with_server")) {
+                    minecraft.gui.setScreen(ManageFolderScreen(screen, serverIds = listOf(id)) {
+                        refreshEntries(screen)
+                    })
+                }
+            } else {
+                ContextMenuItem(Component.translatable("joinboard.menu.remove_from_folder")) {
+                    ServerMetadataManager.setFolder(server.id, null)
+                    refreshEntries(screen)
+                }
+            }
+
+            return listOf(
+                ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
+                    pressVanillaButton(screen, "selectServer.edit", input)
+                },
+                ContextMenuItem(favouriteLabel) {
+                    server.favourite = !server.favourite
+                    ServerMetadataManager.save()
+                },
+                ContextMenuItem(
+                    Component.translatable("joinboard.menu.set_colour"), items = colourItems +
+                            ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                                server.colour = null
+                                ServerMetadataManager.save()
+                            }
+                ),
+                ContextMenuItem(
+                    Component.translatable("joinboard.menu.move_to_folder"),
+                    items = folderItems,
+                    enabled = folderItems.isNotEmpty()
+                ),
+                folderOption)
+
+        } else {
+
+            return listOf(
+                ContextMenuItem(Component.translatable("joinboard.menu.edit")) { input ->
+                    pressVanillaButton(screen, "selectServer.edit", input)
+                },
+                ContextMenuItem(favouriteLabel) {
+                    server.favourite = !server.favourite
+                    ServerMetadataManager.save()
+                },
+                ContextMenuItem(
+                    Component.translatable("joinboard.menu.set_colour"), items = colourItems +
+                            ContextMenuItem(Component.translatable("joinboard.menu.remove")) {
+                                server.colour = null
+                                ServerMetadataManager.save()
+                            }
+                ))
+        }
     }
 
     private fun createEmptyMenuItems(screen: JoinMultiplayerScreen): List<ContextMenuItem> {

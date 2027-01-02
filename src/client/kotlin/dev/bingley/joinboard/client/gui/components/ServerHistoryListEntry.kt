@@ -133,7 +133,12 @@ class ServerHistoryListEntry(
 
         graphics.text(font, addressText, contentX + 4, attemptY, 0xFFFFFFFF.toInt())
 
-        graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
+        if (ConfigManager.config.serverHistory.showAttemptCount) {
+
+            graphics.text(font, attemptText, attemptX, attemptY, 0xFFFFFFFF.toInt())
+        }
+
+
 
         // Tooltip
         if (hovered && mouseX in attemptX..<attemptX + font.width(attemptText) && mouseY in attemptY..<attemptY + font.lineHeight && shouldShowTooltip()) {
@@ -144,7 +149,7 @@ class ServerHistoryListEntry(
             )
         }
 
-        if (entry.persistent) {
+        if (entry.persistent && ConfigManager.config.serverHistory.persistentEntryIndicator) {
             // Render star
             graphics.text(font, "★", contentX - 9, contentY + 12, 0xFF55FFFF.toInt())
         }
